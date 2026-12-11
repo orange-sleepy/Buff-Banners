@@ -30,7 +30,7 @@ import java.util.List;
 @SuppressWarnings("removal")
 public final class BuffBannersGameTests {
     /** Kills, delays and the structure size are small, so every test fits in this many ticks. */
-    public static final int TIMEOUT = 100;
+    public static final int TIMEOUT = 200;
 
     private BuffBannersGameTests() {
     }
@@ -62,7 +62,6 @@ public final class BuffBannersGameTests {
         helper.runAfterDelay(25, () -> {
             helper.assertTrue(BuffTracker.has(player, EntityType.ZOMBIE), "Player in the zone should have the zombie buff");
             helper.assertFalse(BuffTracker.has(player, EntityType.SKELETON), "Zombie banner must not buff against skeletons");
-            helper.assertTrue(player.hasEffect(ModContent.bannerBuffHolder()), "Player should see the banner effect");
 
             float bonus = (float) BuffBannersConfig.get().damageBonus;
             assertNear(helper, damageDealt(zombie, player), 10.0F * (1 + bonus), "zombie damage");
@@ -80,13 +79,22 @@ public final class BuffBannersGameTests {
         int required = BuffBannersConfig.get().killsRequired(EntityType.HUSK);
         helper.assertTrue(required > 0, "Husks should give banners");
         BlockPos spot = new BlockPos(3, 1, 3);
-        for (int i = 0; i < required; i++) {
-            helper.assertFalse(bannerDropped(helper, spot), "Banner dropped too early, after " + i + " kills");
-            var husk = helper.spawnWithNoFreeWill(EntityType.HUSK, spot);
-            husk.hurt(player.damageSources().playerAttack(player), 1000.0F);
+
+        // 1st banner after `required` kills, 2nd after `2 * required` more, 3rd after `3 * required` more.
+        int kills = 0;
+        for (int banner = 1; banner <= 3; banner++) {
+            int goal = BuffBannersConfig.get().increasingKillGoal ? required * banner : required;
+            for (int i = 0; i < goal; i++) {
+                helper.assertTrue(bannersDropped(helper, spot) == banner - 1,
+                        "Expected " + (banner - 1) + " banners after " + kills + " kills, found " + bannersDropped(helper, spot));
+                var husk = helper.spawnWithNoFreeWill(EntityType.HUSK, spot);
+                husk.hurt(player.damageSources().playerAttack(player), 1000.0F);
+                kills++;
+            }
         }
+        int totalKills = kills;
         helper.runAfterDelay(2, () -> {
-            helper.assertTrue(bannerDropped(helper, spot), "A husk banner should drop after " + required + " kills");
+            helper.assertTrue(bannersDropped(helper, spot) == 3, "Expected 3 banners after " + totalKills + " kills");
             helper.succeed();
         });
     }
@@ -101,13 +109,13 @@ public final class BuffBannersGameTests {
         return mob.getMaxHealth() - mob.getHealth();
     }
 
-    private static boolean bannerDropped(GameTestHelper helper, BlockPos spot) {
+    private static int bannersDropped(GameTestHelper helper, BlockPos spot) {
         List<ItemEntity> items = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
                 new net.minecraft.world.phys.AABB(helper.absolutePos(spot)).inflate(3));
-        return items.stream().anyMatch(item -> {
+        return items.stream().filter(item -> {
             BannerData data = item.getItem().get(ModContent.BANNER_DATA);
             return data != null && data.entityType().orElse(null) == EntityType.HUSK;
-        });
+        }).mapToInt(item -> item.getItem().getCount()).sum();
     }
 
     private static void placeBanner(GameTestHelper helper, BlockPos pos, EntityType<?> type) {

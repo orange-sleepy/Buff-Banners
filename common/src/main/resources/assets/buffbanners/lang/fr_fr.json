@@ -2,7 +2,6 @@
   "block.buffbanners.buff_banner": "Bannière de buff",
   "item.buffbanners.buff_banner.mob": "Bannière : %s",
   "itemGroup.buffbanners": "Buff Banners",
-  "effect.buffbanners.banner_buff": "Bannière de buff",
   "tooltip.buffbanners.level": "Niveau %s / %s",
   "tooltip.buffbanners.radius": "Zone : %s blocs autour de la bannière",
   "tooltip.buffbanners.attack": "+%s %% de dégâts infligés à : %s",

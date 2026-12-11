@@ -33,7 +33,6 @@ public class BuffBannersFabric implements ModInitializer {
                         return FabricBlockEntityTypeBuilder.create(factory::apply, blocks).build();
                     }
                 });
-        ModContent.registerEffects((id, value) -> Registry.register(BuiltInRegistries.MOB_EFFECT, id, value));
         ModContent.registerRecipeSerializers((id, value) -> Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id, value));
         ModContent.registerCreativeTabs((id, value) -> Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, value),
                 FabricItemGroup::builder);

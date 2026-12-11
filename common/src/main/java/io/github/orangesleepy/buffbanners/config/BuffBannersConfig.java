@@ -14,6 +14,7 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -24,8 +25,15 @@ public final class BuffBannersConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static BuffBannersConfig instance = new BuffBannersConfig();
 
-    /** Kills needed for a banner, for any monster not listed in {@link #killsRequired}. */
+    /** Kills needed for the first banner, for any monster not listed in {@link #killsRequired}. */
     public int defaultKillsRequired = 50;
+
+    /**
+     * When true, each new banner of a mob needs more kills than the last: with a goal of 50,
+     * the 1st banner takes 50 kills, the 2nd 100 more, the 3rd 150 more (50, 150, 300, 500... in total).
+     * When false, a banner drops every 50 kills.
+     */
+    public boolean increasingKillGoal = true;
 
     /** Per-mob kills needed. 0 or less means this mob never drops a banner. */
     public Map<String, Integer> killsRequired = defaultKillOverrides();
@@ -57,6 +65,12 @@ public final class BuffBannersConfig {
     /** Client: draw a small picture of the mob on placed banners. */
     public boolean renderMobEmblem = true;
 
+    /** Client: show an icon for each banner zone you are in, next to the status effects. */
+    public boolean showBannerHud = true;
+
+    /** Client: banner colors per mob, as ["#cloth", "#trim"], e.g. "mymod:goblin": ["#4C8A3A", "#2B3A1E"]. */
+    public Map<String, List<String>> bannerColors = new LinkedHashMap<>();
+
     public static BuffBannersConfig get() {
         return instance;
     }
@@ -75,6 +89,9 @@ public final class BuffBannersConfig {
         }
         if (loaded.killsRequired == null) {
             loaded.killsRequired = new LinkedHashMap<>();
+        }
+        if (loaded.bannerColors == null) {
+            loaded.bannerColors = new LinkedHashMap<>();
         }
         loaded.maxLevel = Math.max(1, loaded.maxLevel);
         instance = loaded;
@@ -108,6 +125,11 @@ public final class BuffBannersConfig {
             return 0;
         }
         return Math.max(0, defaultKillsRequired);
+    }
+
+    /** Total kills of a mob at which the n-th banner (counting from 1) drops. */
+    public long killsForBanner(int required, int n) {
+        return increasingKillGoal ? (long) required * n * (n + 1) / 2 : (long) required * n;
     }
 
     public int radiusForLevel(int level) {

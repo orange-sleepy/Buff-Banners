@@ -45,7 +45,6 @@ public class BuffBannersNeoForge {
                         return new BlockEntityType<>(factory::apply, Set.of(blocks), null);
                     }
                 }));
-        event.register(Registries.MOB_EFFECT, helper -> ModContent.registerEffects(helper::register));
         event.register(Registries.RECIPE_SERIALIZER, helper -> ModContent.registerRecipeSerializers(helper::register));
         event.register(Registries.CREATIVE_MODE_TAB, helper -> ModContent.registerCreativeTabs(helper::register, CreativeModeTab::builder));
     }

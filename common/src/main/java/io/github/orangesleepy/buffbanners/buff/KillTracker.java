@@ -21,7 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Counts each player's kills per mob and drops a banner every N kills. Saved with the world. */
+/** Counts each player's kills per mob and drops a banner when a goal is reached. Saved with the world. */
 public final class KillTracker extends SavedData {
     private static final String NAME = "buffbanners_kills";
     private static final SavedData.Factory<KillTracker> FACTORY =
@@ -35,14 +35,21 @@ public final class KillTracker extends SavedData {
 
     public static void onKill(ServerPlayer player, LivingEntity victim) {
         EntityType<?> type = victim.getType();
-        int required = BuffBannersConfig.get().killsRequired(type);
+        BuffBannersConfig config = BuffBannersConfig.get();
+        int required = config.killsRequired(type);
         if (required <= 0) {
             return;
         }
         int total = get(player.server).increment(player.getUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
-        int progress = total % required;
 
-        if (progress == 0) {
+        // Banners already earned before this kill, and the kill counts where the last and next ones drop.
+        int earned = 0;
+        while (config.killsForBanner(required, earned + 1) < total) {
+            earned++;
+        }
+        long next = config.killsForBanner(required, earned + 1);
+
+        if (total == next) {
             ItemEntity drop = victim.spawnAtLocation(BuffBannerItem.create(type, 1));
             if (drop != null) {
                 drop.setGlowingTag(true);
@@ -51,9 +58,10 @@ public final class KillTracker extends SavedData {
             player.displayClientMessage(Component.translatable("message.buffbanners.earned", type.getDescription())
                     .withStyle(ChatFormatting.GOLD), true);
             player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
-        } else if (BuffBannersConfig.get().showKillProgress) {
+        } else if (config.showKillProgress) {
+            long previous = config.killsForBanner(required, earned);
             player.displayClientMessage(Component.translatable("message.buffbanners.progress",
-                    type.getDescription(), progress, required), true);
+                    type.getDescription(), total - previous, next - previous), true);
         }
     }
 

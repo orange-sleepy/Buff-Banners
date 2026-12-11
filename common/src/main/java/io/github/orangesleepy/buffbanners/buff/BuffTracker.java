@@ -1,10 +1,8 @@
 package io.github.orangesleepy.buffbanners.buff;
 
 import io.github.orangesleepy.buffbanners.config.BuffBannersConfig;
-import io.github.orangesleepy.buffbanners.registry.ModContent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,7 +19,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class BuffTracker {
     private static final int BUFF_TICKS = 40;
-    private static final int EFFECT_TICKS = 50;
     private static final Map<UUID, Map<EntityType<?>, Integer>> ACTIVE = new ConcurrentHashMap<>();
 
     private BuffTracker() {
@@ -32,7 +29,6 @@ public final class BuffTracker {
         Map<EntityType<?>, Integer> buffs = ACTIVE.computeIfAbsent(player.getUUID(), id -> new HashMap<>());
         buffs.values().removeIf(expiry -> expiry < now);
         buffs.put(type, now + BUFF_TICKS);
-        player.addEffect(new MobEffectInstance(ModContent.bannerBuffHolder(), EFFECT_TICKS, 0, true, false, true));
     }
 
     public static boolean has(Player player, EntityType<?> type) {

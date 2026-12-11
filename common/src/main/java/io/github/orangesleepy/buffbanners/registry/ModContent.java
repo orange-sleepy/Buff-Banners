@@ -5,15 +5,12 @@ import io.github.orangesleepy.buffbanners.block.BuffBannerBlock;
 import io.github.orangesleepy.buffbanners.block.BuffBannerBlockEntity;
 import io.github.orangesleepy.buffbanners.block.WallBuffBannerBlock;
 import io.github.orangesleepy.buffbanners.config.BuffBannersConfig;
-import io.github.orangesleepy.buffbanners.effect.BannerBuffEffect;
 import io.github.orangesleepy.buffbanners.item.BannerData;
 import io.github.orangesleepy.buffbanners.item.BuffBannerItem;
 import io.github.orangesleepy.buffbanners.recipe.BannerCombineRecipe;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -44,7 +41,6 @@ public final class ModContent {
     public static Block WALL_BUFF_BANNER;
     public static BuffBannerItem BUFF_BANNER_ITEM;
     public static BlockEntityType<BuffBannerBlockEntity> BUFF_BANNER_BLOCK_ENTITY;
-    public static MobEffect BANNER_BUFF;
     public static RecipeSerializer<BannerCombineRecipe> BANNER_COMBINE;
 
     private ModContent() {
@@ -80,11 +76,6 @@ public final class ModContent {
         r.register(BuffBanners.id("buff_banner"), BUFF_BANNER_BLOCK_ENTITY);
     }
 
-    public static void registerEffects(Registrar<MobEffect> r) {
-        BANNER_BUFF = new BannerBuffEffect();
-        r.register(BuffBanners.id("banner_buff"), BANNER_BUFF);
-    }
-
     public static void registerRecipeSerializers(Registrar<RecipeSerializer<?>> r) {
         BANNER_COMBINE = new SimpleCraftingRecipeSerializer<>(BannerCombineRecipe::new);
         r.register(BuffBanners.id("banner_combine"), BANNER_COMBINE);
@@ -100,10 +91,6 @@ public final class ModContent {
                         .forEach(type -> output.accept(BuffBannerItem.create(type, 1))))
                 .build();
         r.register(BuffBanners.id("buff_banners"), tab);
-    }
-
-    public static Holder<MobEffect> bannerBuffHolder() {
-        return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(BANNER_BUFF);
     }
 
     private static BlockBehaviour.Properties bannerProperties() {

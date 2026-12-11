@@ -15,19 +15,15 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
 
 /** Draws a flat picture of the banner's mob on the cloth. */
 public class BuffBannerRenderer implements BlockEntityRenderer<BuffBannerBlockEntity> {
-    private static final Map<EntityType<?>, Optional<Entity>> ENTITIES = new HashMap<>();
-    private static Level entitiesLevel;
+    /** Front of the trim layer, in pixels, for a banner facing north (see the block models). */
+    private static final float STANDING_FRONT = 7.2F;
+    private static final float WALL_FRONT = 13.7F;
+    /** How much the mob is squashed front to back, so it lies flat on the cloth. */
+    private static final float FLATTEN = 0.02F;
 
     public BuffBannerRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -42,7 +38,7 @@ public class BuffBannerRenderer implements BlockEntityRenderer<BuffBannerBlockEn
         if (type == null) {
             return;
         }
-        Entity entity = displayEntity(type, banner.getLevel());
+        Entity entity = DisplayEntities.get(type, banner.getLevel());
         if (entity == null) {
             return;
         }
@@ -50,56 +46,29 @@ public class BuffBannerRenderer implements BlockEntityRenderer<BuffBannerBlockEn
         BlockState state = banner.getBlockState();
         boolean wall = state.getBlock() instanceof WallBuffBannerBlock;
         Direction facing = state.getValue(AbstractBuffBannerBlock.FACING);
-
-        // Cloth geometry, in pixels, for a banner facing north (matches the block models).
-        float clothFront = wall ? 13.0F : 7.0F;
-        float clothCenterY = wall ? 1.0F : 15.0F;
+        float front = (wall ? WALL_FRONT : STANDING_FRONT) / 16.0F;
+        float clothCenterY = (wall ? 1.0F : 15.0F) / 16.0F;
 
         float scale = Math.min(0.62F / Math.max(entity.getBbWidth(), 0.1F), 1.05F / Math.max(entity.getBbHeight(), 0.1F));
         float height = entity.getBbHeight() * scale;
+        // Half the squashed depth of the mob, plus a hair, so its back touches the cloth.
+        float halfDepth = Math.max(entity.getBbWidth(), 1.0F) * scale * FLATTEN * 0.5F + 0.002F;
 
         pose.pushPose();
         pose.translate(0.5F, 0.0F, 0.5F);
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - facing.toYRot()));
         pose.translate(-0.5F, 0.0F, -0.5F);
-        pose.translate(0.5F, clothCenterY / 16.0F - height / 2.0F, clothFront / 16.0F - 0.05F);
+        pose.translate(0.5F, clothCenterY - height / 2.0F, front - halfDepth);
         pose.mulPose(Axis.YP.rotationDegrees(180.0F));
-        pose.scale(scale, scale, scale * 0.08F);
+        pose.scale(scale, scale, scale * FLATTEN);
         try {
+            DisplayEntities.face(entity, 0.0F);
             EntityRenderer<? super Entity> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
             renderer.render(entity, 0.0F, 0.0F, pose, buffers, light);
         } catch (RuntimeException e) {
             BuffBanners.LOGGER.debug("Could not draw {} on a banner", type, e);
-            ENTITIES.put(type, Optional.empty());
+            DisplayEntities.disable(type);
         }
         pose.popPose();
-    }
-
-    private static Entity displayEntity(EntityType<?> type, Level level) {
-        if (level != entitiesLevel) {
-            ENTITIES.clear();
-            entitiesLevel = level;
-        }
-        return ENTITIES.computeIfAbsent(type, t -> {
-            try {
-                Entity entity = t.create(level);
-                if (entity == null) {
-                    return Optional.empty();
-                }
-                entity.setYRot(0.0F);
-                entity.setXRot(0.0F);
-                if (entity instanceof Mob mob) {
-                    mob.setNoAi(true);
-                }
-                if (entity instanceof LivingEntity living) {
-                    living.yBodyRot = living.yBodyRotO = 0.0F;
-                    living.yHeadRot = living.yHeadRotO = 0.0F;
-                }
-                return Optional.of(entity);
-            } catch (RuntimeException e) {
-                BuffBanners.LOGGER.debug("Could not create {} for a banner", t, e);
-                return Optional.empty();
-            }
-        }).orElse(null);
     }
 }
