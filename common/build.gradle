@@ -8,6 +8,7 @@ neoForge {
 
 dependencies {
     compileOnly 'org.spongepowered:mixin:0.8.5'
+    compileOnly "maven.modrinth:jade:${jade_version}+neoforge"
 }
 
 configurations {

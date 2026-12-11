@@ -16,9 +16,13 @@
   "entrypoints": {
     "main": ["io.github.orangesleepy.buffbanners.fabric.BuffBannersFabric"],
     "client": ["io.github.orangesleepy.buffbanners.fabric.BuffBannersFabricClient"],
+    "jade": ["io.github.orangesleepy.buffbanners.integration.jade.BuffBannersJadePlugin"],
     "fabric-gametest": ["io.github.orangesleepy.buffbanners.fabric.BuffBannersFabricGameTests"]
   },
   "mixins": ["buffbanners.mixins.json"],
+  "suggests": {
+    "jade": "*"
+  },
   "depends": {
     "fabricloader": ">=0.16.0",
     "fabric-api": "*",

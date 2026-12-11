@@ -17,6 +17,7 @@ import java.util.Map;
  */
 public final class MobColors {
     private static final Map<String, int[]> VANILLA = new HashMap<>();
+    private static final Map<String, int[]> GROUPS = new HashMap<>();
 
     static {
         vanilla("blaze", 0xE8A317, 0x8A4B0F);
@@ -56,6 +57,11 @@ public final class MobColors {
         vanilla("zombie", 0x2A9D9D, 0x5E8A4A);
         vanilla("zombie_villager", 0x5A4A3A, 0x6E9A50);
         vanilla("zombified_piglin", 0xD98C8C, 0x5A7A3A);
+
+        GROUPS.put("buffbanners:undead", new int[]{0x4F6B4A, 0xD6D2C4});
+        GROUPS.put("buffbanners:arthropods", new int[]{0x3A2E26, 0xB3241E});
+        GROUPS.put("buffbanners:illagers", new int[]{0x4B5052, 0xC9A646});
+        GROUPS.put("buffbanners:nether", new int[]{0x7A1E1E, 0xE8A317});
     }
 
     private MobColors() {
@@ -68,7 +74,7 @@ public final class MobColors {
     /** RGB color for tint 0 (cloth) or 1 (trim). */
     public static int color(BannerData data, int tintIndex) {
         int index = tintIndex == 0 ? 0 : 1;
-        String id = data.entity().toString();
+        String id = data.target().toString();
 
         List<String> custom = BuffBannersConfig.get().bannerColors.get(id);
         if (custom != null && custom.size() == 2) {
@@ -78,7 +84,7 @@ public final class MobColors {
             }
         }
 
-        int[] pair = VANILLA.get(id);
+        int[] pair = (data.group() ? GROUPS : VANILLA).get(id);
         if (pair != null) {
             return pair[index];
         }
@@ -86,7 +92,7 @@ public final class MobColors {
         int cloth = data.entityType()
                 .map(SpawnEggItem::byId)
                 .map(egg -> egg.getColor(0) & 0xFFFFFF)
-                .orElseGet(() -> Mth.hsvToRgb((data.entity().hashCode() & 0xFF) / 255.0F, 0.5F, 0.7F) & 0xFFFFFF);
+                .orElseGet(() -> Mth.hsvToRgb((data.target().hashCode() & 0xFF) / 255.0F, 0.5F, 0.7F) & 0xFFFFFF);
         return index == 0 ? cloth : shade(cloth);
     }
 

@@ -1,6 +1,8 @@
 package io.github.orangesleepy.buffbanners.gametest;
 
+import io.github.orangesleepy.buffbanners.BuffBanners;
 import io.github.orangesleepy.buffbanners.block.AbstractBuffBannerBlock;
+import io.github.orangesleepy.buffbanners.buff.KillTracker;
 import io.github.orangesleepy.buffbanners.buff.BuffTracker;
 import io.github.orangesleepy.buffbanners.config.BuffBannersConfig;
 import io.github.orangesleepy.buffbanners.item.BannerData;
@@ -10,6 +12,7 @@ import io.github.orangesleepy.buffbanners.registry.ModContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -128,6 +131,61 @@ public final class BuffBannersGameTests {
         helper.succeed();
     }
 
+    public static void groupBannersCraftAndCombine(GameTestHelper helper) {
+        ResourceLocation undead = BuffBanners.id("undead");
+        BannerData group = BannerCombineRecipe.combine(input(BuffBannerItem.create(EntityType.ZOMBIE, 2),
+                BuffBannerItem.create(EntityType.SKELETON, 3), BuffBannerItem.create(EntityType.HUSK, 2),
+                BuffBannerItem.create(EntityType.STRAY, 4)));
+        helper.assertTrue(group != null && group.group() && group.target().equals(undead) && group.level() == 2,
+                "4 different undead banners should make an undead banner at the lowest level (II), got " + group);
+
+        helper.assertTrue(BannerCombineRecipe.combine(input(BuffBannerItem.create(EntityType.ZOMBIE, 1),
+                BuffBannerItem.create(EntityType.SKELETON, 1), BuffBannerItem.create(EntityType.HUSK, 1))) == null,
+                "3 undead banners are not enough");
+        helper.assertTrue(BannerCombineRecipe.combine(input(BuffBannerItem.create(EntityType.ZOMBIE, 1),
+                BuffBannerItem.create(EntityType.SKELETON, 1), BuffBannerItem.create(EntityType.HUSK, 1),
+                BuffBannerItem.create(EntityType.SPIDER, 1))) == null, "A spider is not undead");
+        helper.assertTrue(BannerCombineRecipe.combine(input(BuffBannerItem.create(EntityType.ZOMBIE, 1),
+                BuffBannerItem.create(EntityType.ZOMBIE, 1), BuffBannerItem.create(EntityType.SKELETON, 1),
+                BuffBannerItem.create(EntityType.HUSK, 1))) == null, "The 4 mobs must be different");
+
+        BannerData merged = BannerCombineRecipe.combine(input(BuffBannerItem.create(BannerData.ofGroup(undead, 1)),
+                BuffBannerItem.create(BannerData.ofGroup(undead, 2))));
+        helper.assertTrue(merged != null && merged.group() && merged.level() == 3, "Undead I + II should give III, got " + merged);
+        helper.succeed();
+    }
+
+    public static void groupBannerBuffsEveryMember(GameTestHelper helper) {
+        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayerInLevel();
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2, 2.5)));
+        placeBanner(helper, new BlockPos(4, 2, 4), BannerData.ofGroup(BuffBanners.id("undead"), 1));
+        helper.runAfterDelay(15, () -> {
+            helper.assertTrue(BuffTracker.has(player, EntityType.ZOMBIE), "Undead banner should buff against zombies");
+            helper.assertTrue(BuffTracker.has(player, EntityType.PHANTOM), "Undead banner should buff against phantoms");
+            helper.assertFalse(BuffTracker.has(player, EntityType.SPIDER), "Undead banner must not buff against spiders");
+            helper.succeed();
+        });
+    }
+
+    public static void killsCommandListsKills(GameTestHelper helper) {
+        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayerInLevel();
+        for (int i = 0; i < 3; i++) {
+            var creeper = helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(3, 2, 3));
+            creeper.hurt(player.damageSources().playerAttack(player), 1000.0F);
+        }
+        int creeperKills = KillTracker.get(helper.getLevel().getServer()).getAllKills(player.getUUID())
+                .getOrDefault("minecraft:creeper", 0);
+        helper.assertTrue(creeperKills == 3, "Expected 3 creeper kills, got " + creeperKills);
+        try {
+            int lines = helper.getLevel().getServer().getCommands().getDispatcher()
+                    .execute("buffbanners kills", player.createCommandSourceStack());
+            helper.assertTrue(lines >= 1, "Command should list at least one mob, listed " + lines);
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            helper.fail("Command failed: " + e.getMessage());
+        }
+        helper.succeed();
+    }
+
     public static void breakingEitherHalfDropsTheBanner(GameTestHelper helper) {
         BlockPos bottom = new BlockPos(2, 2, 2);
         BlockPos top = new BlockPos(5, 2, 5);
@@ -175,13 +233,17 @@ public final class BuffBannersGameTests {
     }
 
     private static void placeBanner(GameTestHelper helper, BlockPos pos, EntityType<?> type) {
+        placeBanner(helper, pos, BannerData.of(type, 1));
+    }
+
+    private static void placeBanner(GameTestHelper helper, BlockPos pos, BannerData data) {
         BlockState state = ModContent.BUFF_BANNER.defaultBlockState().setValue(AbstractBuffBannerBlock.FACING, Direction.NORTH);
         // Set both halves directly, like a player placing it (helper.setBlock would drop a lone half).
         helper.getLevel().setBlock(helper.absolutePos(pos), state, 3);
         helper.getLevel().setBlock(helper.absolutePos(pos.above()), state.setValue(AbstractBuffBannerBlock.HALF, DoubleBlockHalf.UPPER), 3);
         var blockEntity = helper.getBlockEntity(pos);
         helper.assertTrue(blockEntity != null, "Banner block entity missing");
-        blockEntity.applyComponentsFromItemStack(BuffBannerItem.create(type, 1));
+        blockEntity.applyComponentsFromItemStack(BuffBannerItem.create(data));
     }
 
     private static CraftingInput input(ItemStack... stacks) {

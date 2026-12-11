@@ -6,6 +6,7 @@ import io.github.orangesleepy.buffbanners.block.BuffBannerBlockEntity;
 import io.github.orangesleepy.buffbanners.block.WallBuffBannerBlock;
 import io.github.orangesleepy.buffbanners.config.BuffBannersConfig;
 import io.github.orangesleepy.buffbanners.item.BannerData;
+import io.github.orangesleepy.buffbanners.item.BannerGroups;
 import io.github.orangesleepy.buffbanners.item.BuffBannerItem;
 import io.github.orangesleepy.buffbanners.recipe.BannerCombineRecipe;
 import net.minecraft.core.component.DataComponentType;
@@ -85,10 +86,13 @@ public final class ModContent {
         CreativeModeTab tab = builder.get()
                 .title(Component.translatable("itemGroup.buffbanners"))
                 .icon(() -> BuffBannerItem.create(EntityType.ZOMBIE, 1))
-                .displayItems((params, output) -> BuiltInRegistries.ENTITY_TYPE.stream()
-                        .filter(type -> BuffBannersConfig.get().killsRequired(type) > 0)
-                        .sorted(Comparator.comparing(type -> BuiltInRegistries.ENTITY_TYPE.getKey(type).toString()))
-                        .forEach(type -> output.accept(BuffBannerItem.create(type, 1))))
+                .displayItems((params, output) -> {
+                    BuiltInRegistries.ENTITY_TYPE.stream()
+                            .filter(type -> BuffBannersConfig.get().killsRequired(type) > 0)
+                            .sorted(Comparator.comparing(type -> BuiltInRegistries.ENTITY_TYPE.getKey(type).toString()))
+                            .forEach(type -> output.accept(BuffBannerItem.create(type, 1)));
+                    BannerGroups.all().forEach(group -> output.accept(BuffBannerItem.create(BannerData.ofGroup(group, 1))));
+                })
                 .build();
         r.register(BuffBanners.id("buff_banners"), tab);
     }

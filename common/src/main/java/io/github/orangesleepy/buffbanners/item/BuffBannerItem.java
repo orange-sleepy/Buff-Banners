@@ -21,26 +21,25 @@ public class BuffBannerItem extends StandingAndWallBlockItem {
     }
 
     public static ItemStack create(EntityType<?> type, int level) {
+        return create(BannerData.of(type, level));
+    }
+
+    public static ItemStack create(BannerData data) {
         ItemStack stack = new ItemStack(ModContent.BUFF_BANNER_ITEM);
-        stack.set(ModContent.BANNER_DATA, BannerData.of(type, level));
+        stack.set(ModContent.BANNER_DATA, data);
         return stack;
     }
 
-    public static Component mobName(BannerData data) {
-        return data.entityType()
-                .map(EntityType::getDescription)
-                .orElseGet(() -> Component.translatable("tooltip.buffbanners.unknown_mob"));
+    /** "Zombie Banner II", in the banner's color. Named like an enchanted book level. */
+    public static Component displayName(BannerData data) {
+        return Component.translatable("item.buffbanners.buff_banner.mob", data.targetName(), roman(data.level()))
+                .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(MobColors.textColor(data))));
     }
 
     @Override
     public Component getName(ItemStack stack) {
         BannerData data = stack.get(ModContent.BANNER_DATA);
-        if (data == null) {
-            return super.getName(stack);
-        }
-        // Named like an enchanted book level: "Zombie Banner II", in the banner's color.
-        return Component.translatable("item.buffbanners.buff_banner.mob", mobName(data), roman(data.level()))
-                .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(MobColors.textColor(data))));
+        return data == null ? super.getName(stack) : displayName(data);
     }
 
     @Override
@@ -49,19 +48,47 @@ public class BuffBannerItem extends StandingAndWallBlockItem {
         if (data == null) {
             return;
         }
+        describe(data, tooltip);
         BuffBannersConfig config = BuffBannersConfig.get();
-        Component mob = mobName(data);
-        tooltip.add(Component.translatable("tooltip.buffbanners.radius", data.radius())
-                .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.buffbanners.attack", percent(config.damageBonus), mob)
-                .withStyle(ChatFormatting.BLUE));
-        tooltip.add(Component.translatable("tooltip.buffbanners.defense", percent(config.damageReduction), mob)
-                .withStyle(ChatFormatting.BLUE));
         if (data.level() < config.maxLevel) {
             tooltip.add(Component.translatable("tooltip.buffbanners.combine")
                     .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         } else {
             tooltip.add(Component.translatable("tooltip.buffbanners.max_level").withStyle(ChatFormatting.GOLD));
+        }
+        data.entityType().flatMap(BannerGroups::groupOf).ifPresent(group -> tooltip.add(
+                Component.translatable("tooltip.buffbanners.group_hint",
+                        BannerGroups.ingredientsNeeded(group), BannerGroups.name(group))
+                        .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC)));
+    }
+
+    /** Zone, bonuses and (for groups) mobs covered. Shared by the item tooltip and Jade. */
+    public static void describe(BannerData data, List<Component> lines) {
+        describe(data, data.radius(), lines);
+    }
+
+    public static void describe(BannerData data, int radius, List<Component> lines) {
+        BuffBannersConfig config = BuffBannersConfig.get();
+        Component target = data.targetName();
+        lines.add(Component.translatable("tooltip.buffbanners.radius", radius).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("tooltip.buffbanners.attack", percent(config.damageBonus), target)
+                .withStyle(ChatFormatting.BLUE));
+        lines.add(Component.translatable("tooltip.buffbanners.defense", percent(config.damageReduction), target)
+                .withStyle(ChatFormatting.BLUE));
+        if (data.group()) {
+            List<EntityType<?>> members = data.members();
+            int shown = Math.min(members.size(), 6);
+            net.minecraft.network.chat.MutableComponent list = Component.empty();
+            for (int i = 0; i < shown; i++) {
+                if (i > 0) {
+                    list.append(", ");
+                }
+                list.append(members.get(i).getDescription());
+            }
+            if (members.size() > shown) {
+                list.append(Component.translatable("tooltip.buffbanners.and_more", members.size() - shown));
+            }
+            lines.add(Component.translatable("tooltip.buffbanners.members", list).withStyle(ChatFormatting.GRAY));
         }
     }
 

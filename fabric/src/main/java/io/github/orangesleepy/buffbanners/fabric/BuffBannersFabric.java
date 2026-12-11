@@ -4,7 +4,9 @@ import io.github.orangesleepy.buffbanners.BuffBanners;
 import io.github.orangesleepy.buffbanners.buff.BuffTracker;
 import io.github.orangesleepy.buffbanners.buff.KillTracker;
 import io.github.orangesleepy.buffbanners.registry.ModContent;
+import io.github.orangesleepy.buffbanners.command.BuffBannersCommands;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -42,6 +44,7 @@ public class BuffBannersFabric implements ModInitializer {
                 FabricItemGroup::builder);
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> BuffTracker.forget(handler.player.getUUID()));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> BuffBannersCommands.register(dispatcher));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> BuffTracker.clear());
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) ->
                 KillTracker.onDeath(entity, source, source.getEntity() instanceof FakePlayer));

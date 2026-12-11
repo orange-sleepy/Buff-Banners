@@ -21,6 +21,7 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -63,12 +64,14 @@ public class BuffBannerBlockEntity extends BlockEntity {
         if (banner.data == null || Math.floorMod(level.getGameTime() + pos.hashCode(), CHECK_INTERVAL) != 0) {
             return;
         }
-        EntityType<?> type = banner.data.entityType().orElse(null);
-        if (type == null) {
+        List<EntityType<?>> targets = banner.data.members();
+        if (targets.isEmpty()) {
             return;
         }
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, banner.getZone(), p -> !p.isSpectator())) {
-            BuffTracker.grant(player, type);
+            for (EntityType<?> type : targets) {
+                BuffTracker.grant(player, type);
+            }
         }
     }
 

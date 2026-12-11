@@ -34,4 +34,19 @@ public class BuffBannersNeoForgeGameTests {
     public void bannerCountFormulaMatchesLoop(GameTestHelper helper) {
         BuffBannersGameTests.bannerCountFormulaMatchesLoop(helper);
     }
+
+    @GameTest(template = "empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void groupBannersCraftAndCombine(GameTestHelper helper) {
+        BuffBannersGameTests.groupBannersCraftAndCombine(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void groupBannerBuffsEveryMember(GameTestHelper helper) {
+        BuffBannersGameTests.groupBannerBuffsEveryMember(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void killsCommandListsKills(GameTestHelper helper) {
+        BuffBannersGameTests.killsCommandListsKills(helper);
+    }
 }

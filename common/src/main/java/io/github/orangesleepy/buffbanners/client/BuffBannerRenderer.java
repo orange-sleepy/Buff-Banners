@@ -19,6 +19,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
+import java.util.List;
+
 /** Draws a flat picture of the banner's mob on the cloth. */
 public class BuffBannerRenderer implements BlockEntityRenderer<BuffBannerBlockEntity> {
     /** Front of the trim layer, in pixels, for a banner facing north (see the block models). */
@@ -34,6 +36,7 @@ public class BuffBannerRenderer implements BlockEntityRenderer<BuffBannerBlockEn
     private static final float WALL_DROP = 14.0F;
     /** How much the mob is squashed front to back, so it lies flat on the cloth. */
     private static final float FLATTEN = 0.02F;
+    private static final long GROUP_CYCLE_TICKS = 40;
 
     public BuffBannerRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -44,10 +47,12 @@ public class BuffBannerRenderer implements BlockEntityRenderer<BuffBannerBlockEn
         if (!BuffBannersConfig.get().renderMobEmblem || banner.getData() == null || banner.getLevel() == null) {
             return;
         }
-        EntityType<?> type = banner.getData().entityType().orElse(null);
-        if (type == null) {
+        // Group banners show each of their mobs in turn.
+        List<EntityType<?>> members = banner.getData().members();
+        if (members.isEmpty()) {
             return;
         }
+        EntityType<?> type = members.get((int) ((banner.getLevel().getGameTime() / GROUP_CYCLE_TICKS) % members.size()));
         Entity entity = DisplayEntities.get(type, banner.getLevel());
         if (entity == null) {
             return;
@@ -61,7 +66,7 @@ public class BuffBannerRenderer implements BlockEntityRenderer<BuffBannerBlockEn
         float areaCenterY = ((AREA_BOTTOM + AREA_TOP) / 2.0F - drop) / 16.0F;
 
         DisplayEntities.Bounds bounds = DisplayEntities.bounds(entity);
-        float scale = Math.min((AREA_WIDTH / 16.0F) / bounds.width(), ((AREA_TOP - AREA_BOTTOM) / 16.0F) / bounds.height());
+        float scale = Math.min((AREA_WIDTH / 16.0F) / bounds.centeredWidth(), ((AREA_TOP - AREA_BOTTOM) / 16.0F) / bounds.height());
         // After the half turn below, the back of the mob is its smallest z: put it just in front of the cloth.
         float z = front - 0.002F + bounds.minZ() * scale * FLATTEN;
 
@@ -72,7 +77,7 @@ public class BuffBannerRenderer implements BlockEntityRenderer<BuffBannerBlockEn
         pose.translate(0.5F, areaCenterY, z);
         pose.mulPose(Axis.YP.rotationDegrees(180.0F));
         pose.scale(scale, scale, scale * FLATTEN);
-        pose.translate(-bounds.centerX(), -bounds.centerY(), 0.0F);
+        pose.translate(0.0F, -bounds.centerY(), 0.0F);
         try {
             DisplayEntities.face(entity, 0.0F);
             EntityRenderer<? super Entity> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);

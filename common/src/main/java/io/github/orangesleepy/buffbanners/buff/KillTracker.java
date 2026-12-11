@@ -79,6 +79,11 @@ public final class KillTracker extends SavedData {
         }
     }
 
+    /** Kill counts of one player, by entity id. */
+    public Map<String, Integer> getAllKills(UUID player) {
+        return Map.copyOf(kills.getOrDefault(player, Map.of()));
+    }
+
     public int getKills(UUID player, String entityId) {
         return kills.getOrDefault(player, Map.of()).getOrDefault(entityId, 0);
     }

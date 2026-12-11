@@ -3,6 +3,7 @@ package io.github.orangesleepy.buffbanners.neoforge;
 import io.github.orangesleepy.buffbanners.BuffBanners;
 import io.github.orangesleepy.buffbanners.buff.BuffTracker;
 import io.github.orangesleepy.buffbanners.buff.KillTracker;
+import io.github.orangesleepy.buffbanners.command.BuffBannersCommands;
 import io.github.orangesleepy.buffbanners.registry.ModContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -20,6 +21,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -35,6 +37,7 @@ public class BuffBannersNeoForge {
         modBus.addListener(BuffBannersNeoForge::register);
         NeoForge.EVENT_BUS.addListener(BuffBannersNeoForge::onLogout);
         NeoForge.EVENT_BUS.addListener(BuffBannersNeoForge::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(BuffBannersNeoForge::onRegisterCommands);
         // Lowest priority, and skipped if another mod cancelled the death.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, BuffBannersNeoForge::onDeath);
         if (FMLEnvironment.dist == Dist.CLIENT) {
@@ -55,6 +58,10 @@ public class BuffBannersNeoForge {
                 }));
         event.register(Registries.RECIPE_SERIALIZER, helper -> ModContent.registerRecipeSerializers(helper::register));
         event.register(Registries.CREATIVE_MODE_TAB, helper -> ModContent.registerCreativeTabs(helper::register, CreativeModeTab::builder));
+    }
+
+    private static void onRegisterCommands(RegisterCommandsEvent event) {
+        BuffBannersCommands.register(event.getDispatcher());
     }
 
     private static void onServerStopped(ServerStoppedEvent event) {

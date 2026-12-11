@@ -62,6 +62,9 @@ public final class BuffBannersConfig {
     /** Blocks added to the radius for each level above 1. */
     public int radiusPerLevel = 8;
 
+    /** Different mob banners of one group needed to craft that group's banner. */
+    public int groupBannerIngredients = 4;
+
     /** Highest level reachable by combining banners. */
     public int maxLevel = 5;
 

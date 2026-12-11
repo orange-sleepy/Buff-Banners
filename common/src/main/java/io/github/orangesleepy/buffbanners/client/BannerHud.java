@@ -46,7 +46,7 @@ public final class BannerHud {
                     || !banner.getZone().intersects(playerBox)) {
                 continue;
             }
-            active.merge(data.entity().toString(), data, (a, b) -> a.level() >= b.level() ? a : b);
+            active.merge((data.group() ? "group:" : "mob:") + data.target(), data, (a, b) -> a.level() >= b.level() ? a : b);
         }
         if (active.isEmpty()) {
             return;
@@ -88,7 +88,7 @@ public final class BannerHud {
             String level = BuffBannerItem.roman(data.level());
             graphics.pose().pushPose();
             graphics.pose().translate(0.0F, 0.0F, 400.0F);
-            graphics.drawString(minecraft.font, level, x + SIZE - 2 - minecraft.font.width(level), y + SIZE - 9, 0xFFFFD75E, true);
+            graphics.drawString(minecraft.font, level, x + SIZE - 2 - minecraft.font.width(level), y + SIZE - 9, BuffBannersClient.LEVEL_COLOR, true);
             graphics.pose().popPose();
         }
     }

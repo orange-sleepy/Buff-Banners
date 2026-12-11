@@ -10,7 +10,11 @@ Available for **Fabric** and **NeoForge** on Minecraft **1.21.1**.
 - **Rarer mobs need fewer kills.** Witches and Ghasts start at 25, Evokers and Ravagers at 10, the Elder Guardian at 1. Bosses (Ender Dragon, Wither, Warden) don't drop banners.
 - **Place the banner** on the ground or on a wall. Like a door, it is two blocks tall, and its hitbox follows its shape. Every player inside its zone gets **+35% damage** against that mob and takes **35% less damage** from it. While you are in a zone, the banner shows next to your status effects, with its level.
 - **Level banners up.** Put banners of the same mob together in a crafting table and their levels add up: I + I = II, II + I = III… up to level V. The level shows in the name, like enchanted books: *Zombie Banner II*. Higher levels have a bigger zone (16, 24, 32, 40, 48 blocks). The bonus itself stays the same.
+- **Group banners.** Combine 4 banners of *different* mobs from the same group to make a group banner that works against the whole group, at the lowest of their levels. Groups: **Undead**, **Arthropod**, **Illager** and **Nether**. Group banners level up like the others. Groups are entity type tags (`<namespace>:banner_groups/<name>`), so datapacks can add mobs or new groups.
 - **See the zone.** Hold a buff banner to see the zones of all nearby banners, or look at a placed banner to see its zone.
+- **Check your progress** with `/buffbanners kills` (operators can add a player name).
+- **Levels at a glance:** the level shows in gold in the corner of the item slot.
+- **[Jade](https://modrinth.com/mod/jade) support:** look at a placed banner to see its mob, level, zone and bonuses.
 - **Works with modded mobs.** Each banner shows a small picture of its mob. Vanilla mobs have hand-picked colors; mobs from other mods get banners automatically, colored from their spawn egg (or from the config).
 
 ## Configuration
@@ -28,6 +32,7 @@ Available for **Fabric** and **NeoForge** on Minecraft **1.21.1**.
 | `damageReduction` | `0.35` | Damage taken is reduced by this |
 | `baseRadius` | `16` | Zone radius at level I |
 | `radiusPerLevel` | `8` | Radius added per level |
+| `groupBannerIngredients` | `4` | Different mob banners needed for a group banner |
 | `maxLevel` | `5` | Highest banner level |
 | `showKillProgress` | `true` | Show kill progress in the action bar |
 | `renderMobEmblem` | `true` | Draw the mob on placed banners (client) |

@@ -86,8 +86,13 @@ public final class DisplayEntities {
             return Math.max(maxY - minY, 0.01F);
         }
 
-        public float centerX() {
-            return (minX + maxX) / 2.0F;
+        /**
+         * Width when the mob is kept centered on its own axis (x = 0). Mobs are built around that
+         * axis; centering on the bounds instead would shift mobs with a lopsided part, like the
+         * Witch's bent hat.
+         */
+        public float centeredWidth() {
+            return Math.max(2.0F * Math.max(Math.abs(minX), Math.abs(maxX)), 0.01F);
         }
 
         public float centerY() {

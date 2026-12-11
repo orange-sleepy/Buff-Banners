@@ -4,10 +4,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.orangesleepy.buffbanners.block.BuffBannerBlockEntity;
 import io.github.orangesleepy.buffbanners.item.BannerData;
+import io.github.orangesleepy.buffbanners.item.BuffBannerItem;
 import io.github.orangesleepy.buffbanners.item.MobColors;
 import io.github.orangesleepy.buffbanners.registry.ModContent;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -49,6 +52,25 @@ public final class BuffBannersClient {
         }
         return 0xFF000000 | MobColors.color(data, tintIndex);
     }
+
+    // ---- Level on inventory slots ----
+
+    /** Gold roman numeral in the top-left corner of the slot (the bottom-right one shows the stack count). */
+    public static void drawItemLevel(GuiGraphics graphics, Font font, ItemStack stack, int x, int y) {
+        if (!stack.is(ModContent.BUFF_BANNER_ITEM)) {
+            return;
+        }
+        BannerData data = stack.get(ModContent.BANNER_DATA);
+        if (data == null || data.level() < 2) {
+            return;
+        }
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, 200.0F);
+        graphics.drawString(font, BuffBannerItem.roman(data.level()), x, y, LEVEL_COLOR, true);
+        graphics.pose().popPose();
+    }
+
+    public static final int LEVEL_COLOR = 0xFFFFD75E;
 
     // ---- Zone display ----
 

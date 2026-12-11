@@ -9,5 +9,16 @@
   "tooltip.buffbanners.unknown_mob": "Unknown mob",
   "message.buffbanners.progress": "%s: %s/%s",
   "message.buffbanners.earned": "%s Banner earned!",
-  "tooltip.buffbanners.max_level": "Max level"
+  "tooltip.buffbanners.max_level": "Max level",
+  "banner_group.buffbanners.undead": "Undead",
+  "banner_group.buffbanners.arthropods": "Arthropod",
+  "banner_group.buffbanners.illagers": "Illager",
+  "banner_group.buffbanners.nether": "Nether",
+  "tooltip.buffbanners.members": "Works against: %s",
+  "tooltip.buffbanners.and_more": " and %s more",
+  "tooltip.buffbanners.group_hint": "Combine %s different %s banners into a group banner",
+  "command.buffbanners.kills.header": "Kills of %s:",
+  "command.buffbanners.kills.none": "%s hasn't killed any mob yet.",
+  "command.buffbanners.kills.entry": "%s: %s kills, %s banners earned, next banner %s/%s",
+  "command.buffbanners.kills.no_banner": "%s: %s kills (no banner)"
 }
