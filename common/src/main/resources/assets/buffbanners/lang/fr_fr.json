@@ -1,0 +1,14 @@
+{
+  "block.buffbanners.buff_banner": "Bannière de buff",
+  "item.buffbanners.buff_banner.mob": "Bannière : %s",
+  "itemGroup.buffbanners": "Buff Banners",
+  "effect.buffbanners.banner_buff": "Bannière de buff",
+  "tooltip.buffbanners.level": "Niveau %s / %s",
+  "tooltip.buffbanners.radius": "Zone : %s blocs autour de la bannière",
+  "tooltip.buffbanners.attack": "+%s %% de dégâts infligés à : %s",
+  "tooltip.buffbanners.defense": "-%s %% de dégâts reçus de : %s",
+  "tooltip.buffbanners.combine": "Combine des bannières du même mob à l'établi pour monter de niveau",
+  "tooltip.buffbanners.unknown_mob": "Mob inconnu",
+  "message.buffbanners.progress": "%s : %s/%s",
+  "message.buffbanners.earned": "Bannière obtenue : %s !"
+}

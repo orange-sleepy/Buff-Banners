@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_author}"],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/buff-banners",
+    "sources": "https://github.com/orange-sleepy/Buff-Banners",
+    "issues": "https://github.com/orange-sleepy/Buff-Banners/issues"
+  },
+  "license": "${mod_license}",
+  "icon": "assets/buffbanners/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.orangesleepy.buffbanners.fabric.BuffBannersFabric"],
+    "client": ["io.github.orangesleepy.buffbanners.fabric.BuffBannersFabricClient"],
+    "fabric-gametest": ["io.github.orangesleepy.buffbanners.fabric.BuffBannersFabricGameTests"]
+  },
+  "mixins": ["buffbanners.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}

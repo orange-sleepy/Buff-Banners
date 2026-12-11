@@ -1,0 +1,22 @@
+package io.github.orangesleepy.buffbanners.fabric;
+
+import io.github.orangesleepy.buffbanners.client.BuffBannerRenderer;
+import io.github.orangesleepy.buffbanners.client.BuffBannersClient;
+import io.github.orangesleepy.buffbanners.registry.ModContent;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+
+public class BuffBannersFabricClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        ColorProviderRegistry.BLOCK.register(BuffBannersClient::blockColor, ModContent.BUFF_BANNER, ModContent.WALL_BUFF_BANNER);
+        ColorProviderRegistry.ITEM.register(BuffBannersClient::itemColor, ModContent.BUFF_BANNER_ITEM);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModContent.BUFF_BANNER, ModContent.WALL_BUFF_BANNER);
+        BlockEntityRenderers.register(ModContent.BUFF_BANNER_BLOCK_ENTITY, BuffBannerRenderer::new);
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> BuffBannersClient.renderZones(context.camera()));
+    }
+}

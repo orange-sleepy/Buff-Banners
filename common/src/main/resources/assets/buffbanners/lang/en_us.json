@@ -1,0 +1,14 @@
+{
+  "block.buffbanners.buff_banner": "Buff Banner",
+  "item.buffbanners.buff_banner.mob": "%s Banner",
+  "itemGroup.buffbanners": "Buff Banners",
+  "effect.buffbanners.banner_buff": "Banner Buff",
+  "tooltip.buffbanners.level": "Level %s / %s",
+  "tooltip.buffbanners.radius": "Zone: %s blocks around the banner",
+  "tooltip.buffbanners.attack": "+%s%% damage dealt to %s",
+  "tooltip.buffbanners.defense": "-%s%% damage taken from %s",
+  "tooltip.buffbanners.combine": "Combine banners of the same mob in a crafting table to level it up",
+  "tooltip.buffbanners.unknown_mob": "Unknown mob",
+  "message.buffbanners.progress": "%s: %s/%s",
+  "message.buffbanners.earned": "%s Banner earned!"
+}

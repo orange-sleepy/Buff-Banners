@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "buffbanners:block/buff_banner"
+    },
+    "facing=east": {
+      "model": "buffbanners:block/buff_banner",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "buffbanners:block/buff_banner",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "buffbanners:block/buff_banner",
+      "y": 270
+    }
+  }
+}

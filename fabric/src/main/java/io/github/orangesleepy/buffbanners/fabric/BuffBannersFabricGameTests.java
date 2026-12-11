@@ -1,0 +1,23 @@
+package io.github.orangesleepy.buffbanners.fabric;
+
+import io.github.orangesleepy.buffbanners.gametest.BuffBannersGameTests;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+
+public class BuffBannersFabricGameTests implements FabricGameTest {
+    @GameTest(template = "buffbanners:empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void combineSameMobAddsLevels(GameTestHelper helper) {
+        BuffBannersGameTests.combineSameMobAddsLevels(helper);
+    }
+
+    @GameTest(template = "buffbanners:empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void bannerBuffsDamageAgainstItsMob(GameTestHelper helper) {
+        BuffBannersGameTests.bannerBuffsDamageAgainstItsMob(helper);
+    }
+
+    @GameTest(template = "buffbanners:empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void killingEnoughMobsDropsABanner(GameTestHelper helper) {
+        BuffBannersGameTests.killingEnoughMobsDropsABanner(helper);
+    }
+}

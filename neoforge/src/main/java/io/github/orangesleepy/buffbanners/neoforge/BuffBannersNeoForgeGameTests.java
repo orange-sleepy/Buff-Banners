@@ -1,0 +1,27 @@
+package io.github.orangesleepy.buffbanners.neoforge;
+
+import io.github.orangesleepy.buffbanners.BuffBanners;
+import io.github.orangesleepy.buffbanners.gametest.BuffBannersGameTests;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(BuffBanners.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class BuffBannersNeoForgeGameTests {
+    @GameTest(template = "empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void combineSameMobAddsLevels(GameTestHelper helper) {
+        BuffBannersGameTests.combineSameMobAddsLevels(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void bannerBuffsDamageAgainstItsMob(GameTestHelper helper) {
+        BuffBannersGameTests.bannerBuffsDamageAgainstItsMob(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void killingEnoughMobsDropsABanner(GameTestHelper helper) {
+        BuffBannersGameTests.killingEnoughMobsDropsABanner(helper);
+    }
+}
