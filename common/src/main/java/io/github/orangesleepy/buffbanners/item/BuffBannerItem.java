@@ -14,6 +14,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 public class BuffBannerItem extends StandingAndWallBlockItem {
     public BuffBannerItem(Block standing, Block wall, Properties properties) {
@@ -48,7 +49,12 @@ public class BuffBannerItem extends StandingAndWallBlockItem {
         if (data == null) {
             return;
         }
-        describe(data, tooltip);
+        // The bonuses are the same for every banner, so they only show with Shift held.
+        boolean details = SHIFT_DOWN.getAsBoolean();
+        describe(data, data.radius(), details, tooltip);
+        if (!details) {
+            tooltip.add(Component.translatable("tooltip.buffbanners.shift").withStyle(ChatFormatting.DARK_GRAY));
+        }
         BuffBannersConfig config = BuffBannersConfig.get();
         if (data.level() < config.maxLevel) {
             tooltip.add(Component.translatable("tooltip.buffbanners.combine")
@@ -62,19 +68,23 @@ public class BuffBannerItem extends StandingAndWallBlockItem {
                         .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC)));
     }
 
-    /** Zone, bonuses and (for groups) mobs covered. Shared by the item tooltip and Jade. */
-    public static void describe(BannerData data, List<Component> lines) {
-        describe(data, data.radius(), lines);
-    }
+    /**
+     * Whether Shift is held. Set by the client; the server never builds tooltips.
+     * Kept as a hook so this class doesn't load client-only classes.
+     */
+    public static BooleanSupplier SHIFT_DOWN = () -> false;
 
-    public static void describe(BannerData data, int radius, List<Component> lines) {
+    /** Zone, (optionally) bonuses and, for groups, mobs covered. Shared by the item tooltip and Jade. */
+    public static void describe(BannerData data, int radius, boolean bonuses, List<Component> lines) {
         BuffBannersConfig config = BuffBannersConfig.get();
         Component target = data.targetName();
         lines.add(Component.translatable("tooltip.buffbanners.radius", radius).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("tooltip.buffbanners.attack", percent(config.damageBonus), target)
-                .withStyle(ChatFormatting.BLUE));
-        lines.add(Component.translatable("tooltip.buffbanners.defense", percent(config.damageReduction), target)
-                .withStyle(ChatFormatting.BLUE));
+        if (bonuses) {
+            lines.add(Component.translatable("tooltip.buffbanners.attack", percent(config.damageBonus), target)
+                    .withStyle(ChatFormatting.BLUE));
+            lines.add(Component.translatable("tooltip.buffbanners.defense", percent(config.damageReduction), target)
+                    .withStyle(ChatFormatting.BLUE));
+        }
         if (data.group()) {
             List<EntityType<?>> members = data.members();
             int shown = Math.min(members.size(), 6);

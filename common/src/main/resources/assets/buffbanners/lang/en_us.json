@@ -20,5 +20,6 @@
   "command.buffbanners.kills.header": "Kills of %s:",
   "command.buffbanners.kills.none": "%s hasn't killed any mob yet.",
   "command.buffbanners.kills.entry": "%s: %s kills, %s banners earned, next banner %s/%s",
-  "command.buffbanners.kills.no_banner": "%s: %s kills (no banner)"
+  "command.buffbanners.kills.no_banner": "%s: %s kills (no banner)",
+  "tooltip.buffbanners.shift": "Hold Shift for details"
 }

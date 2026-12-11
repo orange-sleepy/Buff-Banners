@@ -20,5 +20,6 @@
   "command.buffbanners.kills.header": "Kills de %s :",
   "command.buffbanners.kills.none": "%s n'a encore tué aucun mob.",
   "command.buffbanners.kills.entry": "%s : %s kills, %s bannières obtenues, prochaine bannière %s/%s",
-  "command.buffbanners.kills.no_banner": "%s : %s kills (pas de bannière)"
+  "command.buffbanners.kills.no_banner": "%s : %s kills (pas de bannière)",
+  "tooltip.buffbanners.shift": "Maintiens Maj pour les détails"
 }

@@ -9,7 +9,7 @@ import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 
 /**
- * Jade support: looking at a banner shows its name (mob and level), zone and bonuses.
+ * Jade support: looking at a banner shows its name (mob and level), its zone and, for groups, its mobs.
  * Only loaded by Jade, so the mod works without it.
  */
 @WailaPlugin
@@ -38,6 +38,6 @@ public class BuffBannersJadePlugin implements IWailaPlugin {
     }
 
     static void describe(BannerData data, int radius, java.util.List<net.minecraft.network.chat.Component> lines) {
-        BuffBannerItem.describe(data, radius, lines);
+        BuffBannerItem.describe(data, radius, false, lines);
     }
 }

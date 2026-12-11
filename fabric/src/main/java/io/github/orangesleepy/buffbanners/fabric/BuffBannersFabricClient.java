@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 public class BuffBannersFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        BuffBannersClient.init();
         ColorProviderRegistry.BLOCK.register(BuffBannersClient::blockColor, ModContent.BUFF_BANNER, ModContent.WALL_BUFF_BANNER);
         ColorProviderRegistry.ITEM.register(BuffBannersClient::itemColor, ModContent.BUFF_BANNER_ITEM);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModContent.BUFF_BANNER, ModContent.WALL_BUFF_BANNER);

@@ -77,6 +77,9 @@ public final class BuffBannersConfig {
     /** Client: show an icon for each banner zone you are in, next to the status effects. */
     public boolean showBannerHud = true;
 
+    /** Client: most banner icons shown at once next to the status effects; the last slot then shows "+N". */
+    public int hudMaxIcons = 5;
+
     /** Client: banner colors per mob, as ["#cloth", "#trim"], e.g. "mymod:goblin": ["#4C8A3A", "#2B3A1E"]. */
     public Map<String, List<String>> bannerColors = new LinkedHashMap<>();
 

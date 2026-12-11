@@ -18,6 +18,7 @@ final class BuffBannersNeoForgeClient {
     }
 
     static void init(IEventBus modBus) {
+        BuffBannersClient.init();
         modBus.addListener(BuffBannersNeoForgeClient::onBlockColors);
         modBus.addListener(BuffBannersNeoForgeClient::onItemColors);
         modBus.addListener(BuffBannersNeoForgeClient::onRenderers);
