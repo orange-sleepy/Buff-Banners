@@ -25,9 +25,12 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 public class BuffBannerBlockEntity extends BlockEntity {
-    /** Banners currently loaded on the client, used to draw their zones. */
+    /**
+     * Banners currently loaded on the client, used to draw their zones and the HUD.
+     * Only ever touched from the client thread: in singleplayer the server's banners must stay out of it.
+     */
     private static final Set<BuffBannerBlockEntity> CLIENT_LOADED = Collections.newSetFromMap(new WeakHashMap<>());
-    private static final int CHECK_INTERVAL = 20;
+    private static final int CHECK_INTERVAL = 10;
 
     private @Nullable BannerData data;
     /** Radius sent by the server, so the client draws the zone the server really uses. */
@@ -146,6 +149,8 @@ public class BuffBannerBlockEntity extends BlockEntity {
     @Override
     public void setRemoved() {
         super.setRemoved();
-        CLIENT_LOADED.remove(this);
+        if (level != null && level.isClientSide) {
+            CLIENT_LOADED.remove(this);
+        }
     }
 }

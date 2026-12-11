@@ -6,9 +6,9 @@ Available for **Fabric** and **NeoForge** on Minecraft **1.21.1**.
 
 ## How it works
 
-- **Earn banners by killing mobs.** Every monster has a kill counter per player. Your first banner of a mob takes 50 kills, the next one 100 more, then 150 more, and so on (50, 150, 300, 500… kills in total). Your progress shows in the action bar: `Zombie: 37/100`. Only kills by a player count.
+- **Earn banners by killing mobs.** Every monster has a kill counter per player. Your first banner of a mob takes 50 kills, the next one 100 more, then 150 more, and so on (50, 150, 300, 500… kills in total). Your progress shows in the action bar: `Zombie: 37/100`. Only kills by a real player count, so automatic farms don't earn banners.
 - **Rarer mobs need fewer kills.** Witches and Ghasts start at 25, Evokers and Ravagers at 10, the Elder Guardian at 1. Bosses (Ender Dragon, Wither, Warden) don't drop banners.
-- **Place the banner** on the ground or on a wall. Like a door, it is two blocks tall, and its hitbox follows its shape. Every player inside its zone gets **+35% damage** against that mob and takes **35% less damage** from it. While you are in a zone, the banner shows next to your status effects, with its mob and level.
+- **Place the banner** on the ground or on a wall. Like a door, it is two blocks tall, and its hitbox follows its shape. Every player inside its zone gets **+35% damage** against that mob and takes **35% less damage** from it. While you are in a zone, the banner shows next to your status effects, with its level.
 - **Level banners up.** Put banners of the same mob together in a crafting table and their levels add up: I + I = II, II + I = III… up to level V. The level shows in the name, like enchanted books: *Zombie Banner II*. Higher levels have a bigger zone (16, 24, 32, 40, 48 blocks). The bonus itself stays the same.
 - **See the zone.** Hold a buff banner to see the zones of all nearby banners, or look at a placed banner to see its zone.
 - **Works with modded mobs.** Each banner shows a small picture of its mob. Vanilla mobs have hand-picked colors; mobs from other mods get banners automatically, colored from their spawn egg (or from the config).
@@ -22,6 +22,7 @@ Available for **Fabric** and **NeoForge** on Minecraft **1.21.1**.
 | `defaultKillsRequired` | `50` | Kills needed for the first banner |
 | `increasingKillGoal` | `true` | Each new banner needs more kills (50, +100, +150…). `false` = one every 50 |
 | `killsRequired` | rare mobs listed | Per-mob goal, e.g. `"minecraft:witch": 25`. `0` = no banner |
+| `fakePlayerKillsCount` | `false` | Whether kills by mod machines acting as players (e.g. Create deployers) count |
 | `monstersOnly` | `true` | Only monsters give banners (set `false` to include every mob) |
 | `damageBonus` | `0.35` | Extra damage dealt (0.35 = +35%) |
 | `damageReduction` | `0.35` | Damage taken is reduced by this |

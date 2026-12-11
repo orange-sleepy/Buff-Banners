@@ -18,7 +18,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Banners refresh this every second; an entry expires shortly after the player leaves.
  */
 public final class BuffTracker {
-    private static final int BUFF_TICKS = 40;
+    /** Banners refresh every 10 ticks; a buff lasts a bit longer so it never flickers. */
+    private static final int BUFF_TICKS = 25;
     private static final Map<UUID, Map<EntityType<?>, Integer>> ACTIVE = new ConcurrentHashMap<>();
 
     private BuffTracker() {
@@ -45,6 +46,15 @@ public final class BuffTracker {
 
     public static void forget(UUID player) {
         ACTIVE.remove(player);
+    }
+
+    /**
+     * Must be called when a server stops. Expiry times count server ticks, which restart at 0
+     * on the next server: an old entry would otherwise keep a buff alive for as long as the
+     * previous session lasted.
+     */
+    public static void clear() {
+        ACTIVE.clear();
     }
 
     /** Applies the banner bonus or reduction to damage about to hit {@code target}. */

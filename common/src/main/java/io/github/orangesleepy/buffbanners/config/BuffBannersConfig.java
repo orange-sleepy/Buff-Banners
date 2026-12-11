@@ -44,6 +44,12 @@ public final class BuffBannersConfig {
      */
     public boolean monstersOnly = true;
 
+    /**
+     * Whether kills by mod machines acting as players (Create deployers and the like) count.
+     * Off by default so automated farms can't earn banners.
+     */
+    public boolean fakePlayerKillsCount = false;
+
     /** Extra damage dealt to the banner's mob: 0.35 = +35 %. */
     public double damageBonus = 0.35;
 
@@ -130,6 +136,26 @@ public final class BuffBannersConfig {
     /** Total kills of a mob at which the n-th banner (counting from 1) drops. */
     public long killsForBanner(int required, int n) {
         return increasingKillGoal ? (long) required * n * (n + 1) / 2 : (long) required * n;
+    }
+
+    /** How many banners of a mob were earned before reaching {@code totalKills} (exclusive). */
+    public int bannersEarnedBefore(int required, long totalKills) {
+        if (totalKills <= 1) {
+            return 0;
+        }
+        long previous = totalKills - 1;
+        int n = increasingKillGoal
+                ? (int) Math.floor((Math.sqrt(8.0 * previous / required + 1.0) - 1.0) / 2.0)
+                : (int) (previous / required);
+        // Fix floating-point rounding either way.
+        n = Math.max(0, n);
+        while (n > 0 && killsForBanner(required, n) >= totalKills) {
+            n--;
+        }
+        while (killsForBanner(required, n + 1) < totalKills) {
+            n++;
+        }
+        return n;
     }
 
     public int radiusForLevel(int level) {

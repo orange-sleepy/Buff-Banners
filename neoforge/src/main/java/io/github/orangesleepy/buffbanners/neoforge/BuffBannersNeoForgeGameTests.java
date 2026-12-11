@@ -29,4 +29,9 @@ public class BuffBannersNeoForgeGameTests {
     public void breakingEitherHalfDropsTheBanner(GameTestHelper helper) {
         BuffBannersGameTests.breakingEitherHalfDropsTheBanner(helper);
     }
+
+    @GameTest(template = "empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void bannerCountFormulaMatchesLoop(GameTestHelper helper) {
+        BuffBannersGameTests.bannerCountFormulaMatchesLoop(helper);
+    }
 }

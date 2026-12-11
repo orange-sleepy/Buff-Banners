@@ -25,4 +25,9 @@ public class BuffBannersFabricGameTests implements FabricGameTest {
     public void breakingEitherHalfDropsTheBanner(GameTestHelper helper) {
         BuffBannersGameTests.breakingEitherHalfDropsTheBanner(helper);
     }
+
+    @GameTest(template = "buffbanners:empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void bannerCountFormulaMatchesLoop(GameTestHelper helper) {
+        BuffBannersGameTests.bannerCountFormulaMatchesLoop(helper);
+    }
 }

@@ -102,6 +102,32 @@ public final class BuffBannersGameTests {
         });
     }
 
+    public static void bannerCountFormulaMatchesLoop(GameTestHelper helper) {
+        BuffBannersConfig config = BuffBannersConfig.get();
+        boolean original = config.increasingKillGoal;
+        try {
+            for (boolean increasing : new boolean[]{true, false}) {
+                config.increasingKillGoal = increasing;
+                for (int required : new int[]{1, 3, 10, 25, 50}) {
+                    int expected = 0;
+                    for (long total = 1; total <= 20_000; total++) {
+                        while (config.killsForBanner(required, expected + 1) < total) {
+                            expected++;
+                        }
+                        int actual = config.bannersEarnedBefore(required, total);
+                        if (actual != expected) {
+                            helper.fail("required=" + required + " increasing=" + increasing + " total=" + total
+                                    + ": expected " + expected + ", got " + actual);
+                        }
+                    }
+                }
+            }
+        } finally {
+            config.increasingKillGoal = original;
+        }
+        helper.succeed();
+    }
+
     public static void breakingEitherHalfDropsTheBanner(GameTestHelper helper) {
         BlockPos bottom = new BlockPos(2, 2, 2);
         BlockPos top = new BlockPos(5, 2, 5);

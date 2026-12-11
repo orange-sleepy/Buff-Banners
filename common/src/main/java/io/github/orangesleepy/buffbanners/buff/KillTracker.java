@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -33,6 +34,22 @@ public final class KillTracker extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
     }
 
+    /**
+     * Called by each loader once a living entity has really died (after other mods had a chance
+     * to cancel the death).
+     *
+     * @param killerIsFakePlayer whether the killer is a mod machine acting as a player
+     */
+    public static void onDeath(LivingEntity victim, DamageSource source, boolean killerIsFakePlayer) {
+        if (victim.level().isClientSide || !(source.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (killerIsFakePlayer && !BuffBannersConfig.get().fakePlayerKillsCount) {
+            return;
+        }
+        onKill(player, victim);
+    }
+
     public static void onKill(ServerPlayer player, LivingEntity victim) {
         EntityType<?> type = victim.getType();
         BuffBannersConfig config = BuffBannersConfig.get();
@@ -43,10 +60,7 @@ public final class KillTracker extends SavedData {
         int total = get(player.server).increment(player.getUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
 
         // Banners already earned before this kill, and the kill counts where the last and next ones drop.
-        int earned = 0;
-        while (config.killsForBanner(required, earned + 1) < total) {
-            earned++;
-        }
+        int earned = config.bannersEarnedBefore(required, total);
         long next = config.killsForBanner(required, earned + 1);
 
         if (total == next) {
