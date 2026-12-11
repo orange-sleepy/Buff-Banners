@@ -157,9 +157,9 @@ public final class BuffBannersConfig {
         map.put("minecraft:illusioner", 5);
         // Mini-bosses
         map.put("minecraft:elder_guardian", 1);
-        map.put("minecraft:warden", 1);
         map.put("minecraft:giant", 1);
         // Bosses: no banner
+        map.put("minecraft:warden", 0);
         map.put("minecraft:ender_dragon", 0);
         map.put("minecraft:wither", 0);
         return map;

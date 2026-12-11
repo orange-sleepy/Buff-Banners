@@ -1,17 +1,29 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,half=lower": {
+      "model": "buffbanners:block/buff_banner_part"
+    },
+    "facing=north,half=upper": {
       "model": "buffbanners:block/wall_buff_banner"
     },
-    "facing=east": {
+    "facing=east,half=lower": {
+      "model": "buffbanners:block/buff_banner_part"
+    },
+    "facing=east,half=upper": {
       "model": "buffbanners:block/wall_buff_banner",
       "y": 90
     },
-    "facing=south": {
+    "facing=south,half=lower": {
+      "model": "buffbanners:block/buff_banner_part"
+    },
+    "facing=south,half=upper": {
       "model": "buffbanners:block/wall_buff_banner",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,half=lower": {
+      "model": "buffbanners:block/buff_banner_part"
+    },
+    "facing=west,half=upper": {
       "model": "buffbanners:block/wall_buff_banner",
       "y": 270
     }

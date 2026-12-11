@@ -5,6 +5,8 @@ import io.github.orangesleepy.buffbanners.registry.ModContent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.StandingAndWallBlockItem;
@@ -36,7 +38,9 @@ public class BuffBannerItem extends StandingAndWallBlockItem {
         if (data == null) {
             return super.getName(stack);
         }
-        return Component.translatable("item.buffbanners.buff_banner.mob", mobName(data));
+        // Named like an enchanted book level: "Zombie Banner II", in the banner's color.
+        return Component.translatable("item.buffbanners.buff_banner.mob", mobName(data), roman(data.level()))
+                .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(MobColors.textColor(data))));
     }
 
     @Override
@@ -47,8 +51,6 @@ public class BuffBannerItem extends StandingAndWallBlockItem {
         }
         BuffBannersConfig config = BuffBannersConfig.get();
         Component mob = mobName(data);
-        tooltip.add(Component.translatable("tooltip.buffbanners.level", roman(data.level()), roman(config.maxLevel))
-                .withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.translatable("tooltip.buffbanners.radius", data.radius())
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.buffbanners.attack", percent(config.damageBonus), mob)
@@ -58,6 +60,8 @@ public class BuffBannerItem extends StandingAndWallBlockItem {
         if (data.level() < config.maxLevel) {
             tooltip.add(Component.translatable("tooltip.buffbanners.combine")
                     .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        } else {
+            tooltip.add(Component.translatable("tooltip.buffbanners.max_level").withStyle(ChatFormatting.GOLD));
         }
     }
 

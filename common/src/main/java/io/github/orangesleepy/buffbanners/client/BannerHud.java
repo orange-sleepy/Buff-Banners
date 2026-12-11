@@ -93,13 +93,15 @@ public final class BannerHud {
         EntityType<?> type = data.entityType().orElse(null);
         Entity entity = type == null ? null : DisplayEntities.get(type, minecraft.level);
         if (entity instanceof LivingEntity living && BuffBannersConfig.get().renderMobEmblem) {
-            float pixelsPerBlock = Math.min(11.0F / Math.max(living.getBbHeight(), 0.1F), 11.0F / Math.max(living.getBbWidth(), 0.1F));
+            DisplayEntities.Bounds bounds = DisplayEntities.bounds(living);
+            float pixelsPerBlock = Math.min(12.0F / bounds.width(), 12.0F / bounds.height());
             graphics.pose().pushPose();
             graphics.pose().translate(0.0F, 0.0F, 200.0F);
             try {
                 DisplayEntities.face(living, 180.0F);
-                InventoryScreen.renderEntityInInventory(graphics, x + 12.0F, y + 12.5F, pixelsPerBlock,
-                        new Vector3f(0.0F, living.getBbHeight() / 2.0F, 0.0F),
+                // Turned to face the viewer, the model is mirrored left-right compared to the measured bounds.
+                InventoryScreen.renderEntityInInventory(graphics, x + 12.0F, y + 12.0F, pixelsPerBlock,
+                        new Vector3f(-bounds.centerX(), bounds.centerY(), 0.0F),
                         new Quaternionf().rotateZ((float) Math.PI), null, living);
             } catch (RuntimeException e) {
                 DisplayEntities.disable(type);

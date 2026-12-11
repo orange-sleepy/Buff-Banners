@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.List;
 
@@ -31,6 +32,8 @@ import java.util.List;
 public final class BuffBannersGameTests {
     /** Kills, delays and the structure size are small, so every test fits in this many ticks. */
     public static final int TIMEOUT = 200;
+
+    // Positions are relative to the structure block: its floor is at y = 1, so things stand at y = 2.
 
     private BuffBannersGameTests() {
     }
@@ -54,10 +57,10 @@ public final class BuffBannersGameTests {
 
     public static void bannerBuffsDamageAgainstItsMob(GameTestHelper helper) {
         ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayerInLevel();
-        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1, 2.5)));
-        placeBanner(helper, new BlockPos(4, 1, 4), EntityType.ZOMBIE);
-        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(5, 1, 5));
-        Skeleton skeleton = helper.spawnWithNoFreeWill(EntityType.SKELETON, new BlockPos(6, 1, 6));
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2, 2.5)));
+        placeBanner(helper, new BlockPos(4, 2, 4), EntityType.ZOMBIE);
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(5, 2, 5));
+        Skeleton skeleton = helper.spawnWithNoFreeWill(EntityType.SKELETON, new BlockPos(6, 2, 6));
 
         helper.runAfterDelay(25, () -> {
             helper.assertTrue(BuffTracker.has(player, EntityType.ZOMBIE), "Player in the zone should have the zombie buff");
@@ -78,7 +81,7 @@ public final class BuffBannersGameTests {
         Player player = helper.makeMockServerPlayerInLevel();
         int required = BuffBannersConfig.get().killsRequired(EntityType.HUSK);
         helper.assertTrue(required > 0, "Husks should give banners");
-        BlockPos spot = new BlockPos(3, 1, 3);
+        BlockPos spot = new BlockPos(3, 2, 3);
 
         // 1st banner after `required` kills, 2nd after `2 * required` more, 3rd after `3 * required` more.
         int kills = 0;
@@ -95,6 +98,33 @@ public final class BuffBannersGameTests {
         int totalKills = kills;
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(bannersDropped(helper, spot) == 3, "Expected 3 banners after " + totalKills + " kills");
+            helper.succeed();
+        });
+    }
+
+    public static void breakingEitherHalfDropsTheBanner(GameTestHelper helper) {
+        BlockPos bottom = new BlockPos(2, 2, 2);
+        BlockPos top = new BlockPos(5, 2, 5);
+        placeBanner(helper, bottom, EntityType.SPIDER);
+        placeBanner(helper, top, EntityType.SPIDER);
+
+        // Break the bottom half of one banner and the top half of the other.
+        helper.getLevel().destroyBlock(helper.absolutePos(bottom), true);
+        helper.getLevel().destroyBlock(helper.absolutePos(top.above()), true);
+
+        helper.runAfterDelay(2, () -> {
+            helper.assertBlockNotPresent(ModContent.BUFF_BANNER, bottom.above());
+            helper.assertBlockNotPresent(ModContent.BUFF_BANNER, top);
+            List<ItemEntity> items = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(helper.absolutePos(BlockPos.ZERO)).inflate(10));
+            int banners = 0;
+            for (ItemEntity item : items) {
+                BannerData data = item.getItem().get(ModContent.BANNER_DATA);
+                helper.assertTrue(data != null && data.entityType().orElse(null) == EntityType.SPIDER,
+                        "Dropped banner lost its mob: " + item.getItem());
+                banners += item.getItem().getCount();
+            }
+            helper.assertTrue(banners == 2, "Expected 2 banners dropped, got " + banners);
             helper.succeed();
         });
     }
@@ -120,7 +150,9 @@ public final class BuffBannersGameTests {
 
     private static void placeBanner(GameTestHelper helper, BlockPos pos, EntityType<?> type) {
         BlockState state = ModContent.BUFF_BANNER.defaultBlockState().setValue(AbstractBuffBannerBlock.FACING, Direction.NORTH);
-        helper.setBlock(pos, state);
+        // Set both halves directly, like a player placing it (helper.setBlock would drop a lone half).
+        helper.getLevel().setBlock(helper.absolutePos(pos), state, 3);
+        helper.getLevel().setBlock(helper.absolutePos(pos.above()), state.setValue(AbstractBuffBannerBlock.HALF, DoubleBlockHalf.UPPER), 3);
         var blockEntity = helper.getBlockEntity(pos);
         helper.assertTrue(blockEntity != null, "Banner block entity missing");
         blockEntity.applyComponentsFromItemStack(BuffBannerItem.create(type, 1));

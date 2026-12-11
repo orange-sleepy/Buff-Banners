@@ -56,7 +56,7 @@ public final class ModContent {
 
     public static void registerBlocks(Registrar<Block> r) {
         BUFF_BANNER = new BuffBannerBlock(bannerProperties());
-        WALL_BUFF_BANNER = new WallBuffBannerBlock(bannerProperties().dropsLike(BUFF_BANNER));
+        WALL_BUFF_BANNER = new WallBuffBannerBlock(bannerProperties());
         r.register(BuffBanners.id("buff_banner"), BUFF_BANNER);
         r.register(BuffBanners.id("wall_buff_banner"), WALL_BUFF_BANNER);
     }
@@ -101,6 +101,7 @@ public final class ModContent {
                 .noCollission()
                 .strength(1.0F)
                 .sound(SoundType.WOOD)
-                .ignitedByLava();
+                .ignitedByLava()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
     }
 }

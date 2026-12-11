@@ -94,6 +94,29 @@ public final class MobColors {
         return color(BannerData.of(type, 1), tintIndex);
     }
 
+    /**
+     * Color for the banner's name: the brighter of its two colors, lightened if needed
+     * so it stays readable on the dark tooltip background.
+     */
+    public static int textColor(BannerData data) {
+        int cloth = color(data, 0);
+        int trim = color(data, 1);
+        int rgb = luminance(cloth) >= luminance(trim) ? cloth : trim;
+        float lum = luminance(rgb);
+        if (lum >= 0.5F) {
+            return rgb;
+        }
+        float mix = (0.5F - lum) / (1.0F - lum);
+        int r = FastColor.ARGB32.red(rgb), g = FastColor.ARGB32.green(rgb), b = FastColor.ARGB32.blue(rgb);
+        return FastColor.ARGB32.color(0, r + (int) ((255 - r) * mix), g + (int) ((255 - g) * mix),
+                b + (int) ((255 - b) * mix)) & 0xFFFFFF;
+    }
+
+    private static float luminance(int rgb) {
+        return (0.299F * FastColor.ARGB32.red(rgb) + 0.587F * FastColor.ARGB32.green(rgb)
+                + 0.114F * FastColor.ARGB32.blue(rgb)) / 255.0F;
+    }
+
     /** Darker version of a light color, lighter version of a dark one. */
     private static int shade(int rgb) {
         int r = FastColor.ARGB32.red(rgb);

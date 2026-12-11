@@ -20,4 +20,9 @@ public class BuffBannersFabricGameTests implements FabricGameTest {
     public void killingEnoughMobsDropsABanner(GameTestHelper helper) {
         BuffBannersGameTests.killingEnoughMobsDropsABanner(helper);
     }
+
+    @GameTest(template = "buffbanners:empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void breakingEitherHalfDropsTheBanner(GameTestHelper helper) {
+        BuffBannersGameTests.breakingEitherHalfDropsTheBanner(helper);
+    }
 }
