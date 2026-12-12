@@ -45,4 +45,9 @@ public class BuffBannersFabricGameTests implements FabricGameTest {
     public void killsCommandListsKills(GameTestHelper helper) {
         BuffBannersGameTests.killsCommandListsKills(helper);
     }
+
+    @GameTest(template = "buffbanners:empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void mergedZoneOutlineHasNoInnerLines(GameTestHelper helper) {
+        BuffBannersGameTests.mergedZoneOutlineHasNoInnerLines(helper);
+    }
 }

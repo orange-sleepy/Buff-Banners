@@ -3,6 +3,7 @@ package io.github.orangesleepy.buffbanners.gametest;
 import io.github.orangesleepy.buffbanners.BuffBanners;
 import io.github.orangesleepy.buffbanners.block.AbstractBuffBannerBlock;
 import io.github.orangesleepy.buffbanners.buff.KillTracker;
+import io.github.orangesleepy.buffbanners.client.ZoneOutline;
 import io.github.orangesleepy.buffbanners.buff.BuffTracker;
 import io.github.orangesleepy.buffbanners.config.BuffBannersConfig;
 import io.github.orangesleepy.buffbanners.item.BannerData;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.List;
@@ -183,6 +185,46 @@ public final class BuffBannersGameTests {
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             helper.fail("Command failed: " + e.getMessage());
         }
+        helper.succeed();
+    }
+
+    public static void mergedZoneOutlineHasNoInnerLines(GameTestHelper helper) {
+        AABB a = new AABB(0, 0, 0, 10, 10, 10);
+        helper.assertTrue(ZoneOutline.of(List.of(a), 4).edges.size() == 12, "One zone should have 12 edges");
+
+        // Same height, overlapping in x: the union is one box.
+        AABB b = new AABB(5, 0, 0, 15, 10, 10);
+        int merged = ZoneOutline.of(List.of(a, b), 4).edges.size();
+        helper.assertTrue(merged == 12, "Two zones forming one box should have 12 edges, got " + merged);
+
+        // Shifted up: an L shape. No line may run through the inside of the shape.
+        AABB c = new AABB(5, 5, 0, 15, 15, 10);
+        ZoneOutline outline = ZoneOutline.of(List.of(a, c), 4);
+        helper.assertTrue(outline.edges.size() > 12, "L shape should have more than 12 edges");
+        for (List<float[]> segments : List.of(outline.edges, outline.grid)) {
+            for (float[] seg : segments) {
+                double mx = (seg[0] + seg[3]) / 2.0, my = (seg[1] + seg[4]) / 2.0, mz = (seg[2] + seg[5]) / 2.0;
+                for (AABB box : List.of(a, c)) {
+                    if (box.deflate(0.01).contains(mx, my, mz)) {
+                        helper.fail("Line inside the merged zone at " + mx + ", " + my + ", " + mz);
+                    }
+                }
+            }
+        }
+
+        // 40 overlapping zones (a big banner field) must stay quick: this runs when a banner changes.
+        java.util.Random random = new java.util.Random(1);
+        List<AABB> field = new java.util.ArrayList<>();
+        for (int i = 0; i < 40; i++) {
+            int x = random.nextInt(120), y = random.nextInt(20), z = random.nextInt(120), r = 16 + 8 * random.nextInt(5);
+            field.add(new AABB(x - r, y - r, z - r, x + r + 1, y + r + 1, z + r + 1));
+        }
+        long start = System.nanoTime();
+        ZoneOutline big = ZoneOutline.of(field, 4);
+        long millis = (System.nanoTime() - start) / 1_000_000;
+        io.github.orangesleepy.buffbanners.BuffBanners.LOGGER.info("Outline of 40 zones: {} ms, {} edges, {} grid lines",
+                millis, big.edges.size(), big.grid.size());
+        helper.assertTrue(millis < 250, "Outline of 40 zones took " + millis + " ms");
         helper.succeed();
     }
 

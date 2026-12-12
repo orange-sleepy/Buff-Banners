@@ -2,6 +2,7 @@ package io.github.orangesleepy.buffbanners.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.orangesleepy.buffbanners.block.AbstractBuffBannerBlock;
 import io.github.orangesleepy.buffbanners.block.BuffBannerBlockEntity;
 import io.github.orangesleepy.buffbanners.item.BannerData;
 import io.github.orangesleepy.buffbanners.item.BuffBannerItem;
@@ -16,6 +17,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,11 +27,12 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /** Client-side helpers shared by both loaders. */
 public final class BuffBannersClient {
-    private static final double EXTRA_VIEW_DISTANCE = 48.0;
 
     private BuffBannersClient() {
     }
@@ -81,8 +84,13 @@ public final class BuffBannersClient {
     // ---- Zone display ----
 
     /**
-     * Draws the zone of each banner while the player holds a buff banner (all nearby zones)
-     * or looks at one (that banner's zone). Call after translucent terrain.
+     * Draws banner zones. Call after translucent terrain.
+     * <ul>
+     *   <li>Looking at a placed banner: that banner's zone, with a grid.</li>
+     *   <li>Holding a banner: the zones that already work against its mobs (same mob, or a group
+     *       containing them), merged into one outline in its color, plus a lighter preview of the
+     *       zone it would have where you are aiming.</li>
+     * </ul>
      */
     public static void renderZones(Camera camera) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -90,42 +98,125 @@ public final class BuffBannersClient {
         if (player == null || minecraft.level == null) {
             return;
         }
-        boolean holding = player.getMainHandItem().is(ModContent.BUFF_BANNER_ITEM)
-                || player.getOffhandItem().is(ModContent.BUFF_BANNER_ITEM);
         BuffBannerBlockEntity looked = lookedAtBanner(minecraft);
-        if (!holding && looked == null) {
+        BannerData held = heldBanner(player);
+        if ((looked == null || looked.getData() == null) && held == null) {
             return;
         }
-
-        List<BuffBannerBlockEntity> banners = holding
-                ? List.copyOf(BuffBannerBlockEntity.clientLoaded())
-                : List.of(looked);
 
         Vec3 cam = camera.getPosition();
         PoseStack pose = new PoseStack();
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         VertexConsumer lines = buffers.getBuffer(RenderType.lines());
-        boolean drew = false;
-        for (BuffBannerBlockEntity banner : banners) {
-            if (banner.isRemoved() || banner.getLevel() != minecraft.level || banner.getData() == null) {
+
+        if (looked != null && looked.getData() != null) {
+            drawZone(pose, lines, looked.getZone().move(-cam.x, -cam.y, -cam.z), MobColors.color(looked.getData(), 0));
+        } else {
+            int rgb = MobColors.color(held, 0);
+            ZoneOutline outline = relevantOutline(minecraft, held, cam);
+            drawSegments(pose, lines, outline.grid, cam, rgb, GRID_ALPHA, GRID_RANGE);
+            drawSegments(pose, lines, outline.edges, cam, rgb, EDGE_ALPHA, Double.MAX_VALUE);
+            AABB preview = previewZone(minecraft, held);
+            if (preview != null) {
+                drawSegments(pose, lines, ZoneOutline.of(List.of(preview), GRID_STEP).edges, cam, 0xFFFFFF, PREVIEW_ALPHA,
+                        Double.MAX_VALUE);
+            }
+        }
+        buffers.endBatch(RenderType.lines());
+    }
+
+    private static final double GRID_STEP = 4.0;
+    private static final float GRID_ALPHA = 0.22F;
+    private static final float EDGE_ALPHA = 0.9F;
+    private static final float PREVIEW_ALPHA = 0.55F;
+    private static final double OUTLINE_RANGE = 128.0;
+    /** The faint grid of merged zones is only drawn this close to the camera: big shapes stay readable. */
+    private static final double GRID_RANGE = 32.0;
+
+    private static List<AABB> cachedBoxes = List.of();
+    private static ZoneOutline cachedOutline = ZoneOutline.of(List.of(), GRID_STEP);
+
+    private static @Nullable BannerData heldBanner(LocalPlayer player) {
+        for (ItemStack stack : List.of(player.getMainHandItem(), player.getOffhandItem())) {
+            BannerData data = stack.is(ModContent.BUFF_BANNER_ITEM) ? stack.get(ModContent.BANNER_DATA) : null;
+            if (data != null) {
+                return data;
+            }
+        }
+        return null;
+    }
+
+    /** Merged outline of nearby zones that work against any mob of {@code held}. Recomputed only when they change. */
+    private static ZoneOutline relevantOutline(Minecraft minecraft, BannerData held, Vec3 cam) {
+        List<EntityType<?>> mobs = held.members();
+        List<AABB> boxes = new ArrayList<>();
+        for (BuffBannerBlockEntity banner : BuffBannerBlockEntity.clientLoaded()) {
+            BannerData data = banner.getData();
+            if (data == null || banner.isRemoved() || banner.getLevel() != minecraft.level) {
                 continue;
             }
             AABB zone = banner.getZone();
-            if (zone.inflate(EXTRA_VIEW_DISTANCE).contains(cam)) {
-                drawZone(pose, lines, zone.move(-cam.x, -cam.y, -cam.z), MobColors.color(banner.getData(), 0));
-                drew = true;
+            if (zone.inflate(OUTLINE_RANGE).contains(cam) && mobs.stream().anyMatch(data::appliesTo)) {
+                boxes.add(zone);
             }
         }
-        if (drew) {
-            buffers.endBatch(RenderType.lines());
+        boxes.sort(Comparator.<AABB>comparingDouble(box -> box.minX).thenComparingDouble(box -> box.minY)
+                .thenComparingDouble(box -> box.minZ).thenComparingDouble(box -> box.maxX)
+                .thenComparingDouble(box -> box.maxY).thenComparingDouble(box -> box.maxZ));
+        if (!boxes.equals(cachedBoxes)) {
+            cachedBoxes = boxes;
+            cachedOutline = ZoneOutline.of(boxes, GRID_STEP);
+        }
+        return cachedOutline;
+    }
+
+    /** Zone the held banner would have if placed where the player is aiming, or null. */
+    private static @Nullable AABB previewZone(Minecraft minecraft, BannerData held) {
+        if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
+            return null;
+        }
+        BlockPos pos = hit.getBlockPos();
+        BlockPos place = minecraft.level.getBlockState(pos).canBeReplaced() ? pos : pos.relative(hit.getDirection());
+        if (!minecraft.level.getBlockState(place).canBeReplaced()) {
+            return null;
+        }
+        return new AABB(place).inflate(held.radius());
+    }
+
+    private static void drawSegments(PoseStack pose, VertexConsumer lines, List<float[]> segments, Vec3 cam,
+                                     int rgb, float alpha, double range) {
+        double rangeSq = range * range;
+        float r = brighten((rgb >> 16) & 0xFF);
+        float g = brighten((rgb >> 8) & 0xFF);
+        float b = brighten(rgb & 0xFF);
+        float cx = (float) cam.x, cy = (float) cam.y, cz = (float) cam.z;
+        PoseStack.Pose last = pose.last();
+        for (float[] s : segments) {
+            if (range < Double.MAX_VALUE && distanceSqToSegment(s, cam) > rangeSq) {
+                continue;
+            }
+            line(last, lines, s[0] - cx, s[1] - cy, s[2] - cz, s[3] - cx, s[4] - cy, s[5] - cz, r, g, b, alpha);
         }
     }
 
+    /** Squared distance from {@code point} to the closest point of a segment {x0, y0, z0, x1, y1, z1}. */
+    private static double distanceSqToSegment(float[] s, Vec3 point) {
+        double ux = s[3] - s[0], uy = s[4] - s[1], uz = s[5] - s[2];
+        double lengthSq = ux * ux + uy * uy + uz * uz;
+        double t = lengthSq == 0 ? 0 : ((point.x - s[0]) * ux + (point.y - s[1]) * uy + (point.z - s[2]) * uz) / lengthSq;
+        t = Math.max(0, Math.min(1, t));
+        double dx = s[0] + ux * t - point.x, dy = s[1] + uy * t - point.y, dz = s[2] + uz * t - point.z;
+        return dx * dx + dy * dy + dz * dz;
+    }
+
+    /** The banner the player is aiming at, from either of its two blocks. */
     private static @Nullable BuffBannerBlockEntity lookedAtBanner(Minecraft minecraft) {
-        HitResult hit = minecraft.hitResult;
-        if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK
-                && minecraft.level.getBlockEntity(blockHit.getBlockPos()) instanceof BuffBannerBlockEntity banner) {
-            return banner;
+        if (minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+            BlockState state = minecraft.level.getBlockState(hit.getBlockPos());
+            if (state.getBlock() instanceof AbstractBuffBannerBlock block
+                    && minecraft.level.getBlockEntity(block.mainPos(hit.getBlockPos(), state)) instanceof BuffBannerBlockEntity banner) {
+                return banner;
+            }
         }
         return null;
     }

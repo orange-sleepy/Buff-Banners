@@ -49,4 +49,9 @@ public class BuffBannersNeoForgeGameTests {
     public void killsCommandListsKills(GameTestHelper helper) {
         BuffBannersGameTests.killsCommandListsKills(helper);
     }
+
+    @GameTest(template = "empty", timeoutTicks = BuffBannersGameTests.TIMEOUT)
+    public void mergedZoneOutlineHasNoInnerLines(GameTestHelper helper) {
+        BuffBannersGameTests.mergedZoneOutlineHasNoInnerLines(helper);
+    }
 }
