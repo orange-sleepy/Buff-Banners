@@ -4,7 +4,7 @@
 
 Kill enough of a mob and it drops its banner. Put the banner down and anyone standing near it hits that mob harder and takes less damage from it. Same idea as the banners in Terraria.
 
-Fabric & NeoForge.
+This branch: Minecraft 1.21.4 on Fabric and NeoForge. Other versions are listed on the [main branch](https://github.com/orange-sleepy/Buff-Banners).
 
 ## How it plays
 
