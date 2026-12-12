@@ -8,6 +8,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
@@ -73,7 +74,7 @@ public final class BannerHud {
         }
         if (overflow) {
             x -= SPACING;
-            graphics.blitSprite(BACKGROUND, x, y, SIZE, SIZE);
+            graphics.blitSprite(RenderType::guiTextured, BACKGROUND, x, y, SIZE, SIZE);
             String more = "+" + (active.size() - shown);
             graphics.drawString(minecraft.font, more, x + (SIZE - minecraft.font.width(more)) / 2, y + 8,
                     BuffBannersClient.LEVEL_COLOR, true);
@@ -111,7 +112,7 @@ public final class BannerHud {
     }
 
     private static void drawIcon(GuiGraphics graphics, Minecraft minecraft, BannerData data, int x, int y) {
-        graphics.blitSprite(BACKGROUND, x, y, SIZE, SIZE);
+        graphics.blitSprite(RenderType::guiTextured, BACKGROUND, x, y, SIZE, SIZE);
         ItemStack stack = BuffBannerItem.create(data);
         graphics.renderItem(stack, x + 4, y + 4);
         // Same decorations as in the inventory, so the level sits in the same corner.

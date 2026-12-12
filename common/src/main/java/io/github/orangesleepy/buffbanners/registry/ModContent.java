@@ -16,7 +16,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -56,15 +59,22 @@ public final class ModContent {
     }
 
     public static void registerBlocks(Registrar<Block> r) {
-        BUFF_BANNER = new BuffBannerBlock(bannerProperties());
-        WALL_BUFF_BANNER = new WallBuffBannerBlock(bannerProperties());
-        r.register(BuffBanners.id("buff_banner"), BUFF_BANNER);
-        r.register(BuffBanners.id("wall_buff_banner"), WALL_BUFF_BANNER);
+        ResourceLocation standing = BuffBanners.id("buff_banner");
+        ResourceLocation wall = BuffBanners.id("wall_buff_banner");
+        BUFF_BANNER = new BuffBannerBlock(bannerProperties(standing));
+        // The wall banner shares the standing banner's name.
+        WALL_BUFF_BANNER = new WallBuffBannerBlock(bannerProperties(wall).overrideDescription("block.buffbanners.buff_banner"));
+        r.register(standing, BUFF_BANNER);
+        r.register(wall, WALL_BUFF_BANNER);
     }
 
     public static void registerItems(Registrar<Item> r) {
-        BUFF_BANNER_ITEM = new BuffBannerItem(BUFF_BANNER, WALL_BUFF_BANNER, new Item.Properties().stacksTo(16));
-        r.register(BuffBanners.id("buff_banner"), BUFF_BANNER_ITEM);
+        ResourceLocation id = BuffBanners.id("buff_banner");
+        BUFF_BANNER_ITEM = new BuffBannerItem(BUFF_BANNER, WALL_BUFF_BANNER, new Item.Properties()
+                .setId(ResourceKey.create(Registries.ITEM, id))
+                .useBlockDescriptionPrefix()
+                .stacksTo(16));
+        r.register(id, BUFF_BANNER_ITEM);
     }
 
     /** Vanilla's BlockEntityType builder is not public on every loader, so each loader builds the type. */
@@ -78,7 +88,7 @@ public final class ModContent {
     }
 
     public static void registerRecipeSerializers(Registrar<RecipeSerializer<?>> r) {
-        BANNER_COMBINE = new SimpleCraftingRecipeSerializer<>(BannerCombineRecipe::new);
+        BANNER_COMBINE = new CustomRecipe.Serializer<>(BannerCombineRecipe::new);
         r.register(BuffBanners.id("banner_combine"), BANNER_COMBINE);
     }
 
@@ -97,8 +107,9 @@ public final class ModContent {
         r.register(BuffBanners.id("buff_banners"), tab);
     }
 
-    private static BlockBehaviour.Properties bannerProperties() {
+    private static BlockBehaviour.Properties bannerProperties(ResourceLocation id) {
         return BlockBehaviour.Properties.of()
+                .setId(ResourceKey.create(Registries.BLOCK, id))
                 .mapColor(MapColor.WOOD)
                 .forceSolidOn()
                 .instrument(NoteBlockInstrument.BASS)

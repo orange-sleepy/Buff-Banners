@@ -102,12 +102,7 @@ public class BannerCombineRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<BannerCombineRecipe> getSerializer() {
         return ModContent.BANNER_COMBINE;
     }
 }

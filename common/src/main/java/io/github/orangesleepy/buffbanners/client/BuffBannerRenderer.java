@@ -7,11 +7,9 @@ import io.github.orangesleepy.buffbanners.block.AbstractBuffBannerBlock;
 import io.github.orangesleepy.buffbanners.block.BuffBannerBlockEntity;
 import io.github.orangesleepy.buffbanners.block.WallBuffBannerBlock;
 import io.github.orangesleepy.buffbanners.config.BuffBannersConfig;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -80,8 +78,7 @@ public class BuffBannerRenderer implements BlockEntityRenderer<BuffBannerBlockEn
         pose.translate(0.0F, -bounds.centerY(), 0.0F);
         try {
             DisplayEntities.face(entity, 0.0F);
-            EntityRenderer<? super Entity> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
-            renderer.render(entity, 0.0F, 0.0F, pose, buffers, light);
+            DisplayEntities.render(entity, pose, buffers, light);
         } catch (RuntimeException e) {
             BuffBanners.LOGGER.debug("Could not draw {} on a banner", type, e);
             DisplayEntities.disable(type);

@@ -5,7 +5,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.orangesleepy.buffbanners.BuffBanners;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,7 +37,7 @@ public final class DisplayEntities {
         }
         return ENTITIES.computeIfAbsent(type, t -> {
             try {
-                Entity entity = t.create(level);
+                Entity entity = t.create(level, EntitySpawnReason.LOAD);
                 if (entity == null) {
                     return Optional.empty();
                 }
@@ -64,8 +67,7 @@ public final class DisplayEntities {
             BoundsRecorder recorder = new BoundsRecorder();
             try {
                 face(entity, 0.0F);
-                EntityRenderer<? super Entity> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
-                renderer.render(entity, 0.0F, 0.0F, new PoseStack(), renderType -> recorder, LightTexture.FULL_BRIGHT);
+                render(entity, new PoseStack(), renderType -> recorder, LightTexture.FULL_BRIGHT);
             } catch (RuntimeException e) {
                 BuffBanners.LOGGER.debug("Could not measure {}", type, e);
             }
@@ -75,6 +77,14 @@ public final class DisplayEntities {
             }
             return recorder.bounds();
         });
+    }
+
+    /** Draws the mob as it is now (pose, rotation), at the pose stack's origin. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void render(Entity entity, PoseStack pose, MultiBufferSource buffers, int light) {
+        EntityRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
+        EntityRenderState state = renderer.createRenderState(entity, 0.0F);
+        renderer.render(state, pose, buffers, light);
     }
 
     public record Bounds(float minX, float maxX, float minY, float maxY, float minZ, float maxZ) {

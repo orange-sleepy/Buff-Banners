@@ -1,7 +1,7 @@
 package io.github.orangesleepy.buffbanners.item;
 
 import io.github.orangesleepy.buffbanners.config.BuffBannersConfig;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.SpawnEggItem;
@@ -113,26 +113,26 @@ public final class MobColors {
             return rgb;
         }
         float mix = (0.5F - lum) / (1.0F - lum);
-        int r = FastColor.ARGB32.red(rgb), g = FastColor.ARGB32.green(rgb), b = FastColor.ARGB32.blue(rgb);
-        return FastColor.ARGB32.color(0, r + (int) ((255 - r) * mix), g + (int) ((255 - g) * mix),
+        int r = ARGB.red(rgb), g = ARGB.green(rgb), b = ARGB.blue(rgb);
+        return ARGB.color(0, r + (int) ((255 - r) * mix), g + (int) ((255 - g) * mix),
                 b + (int) ((255 - b) * mix)) & 0xFFFFFF;
     }
 
     private static float luminance(int rgb) {
-        return (0.299F * FastColor.ARGB32.red(rgb) + 0.587F * FastColor.ARGB32.green(rgb)
-                + 0.114F * FastColor.ARGB32.blue(rgb)) / 255.0F;
+        return (0.299F * ARGB.red(rgb) + 0.587F * ARGB.green(rgb)
+                + 0.114F * ARGB.blue(rgb)) / 255.0F;
     }
 
     /** Darker version of a light color, lighter version of a dark one. */
     private static int shade(int rgb) {
-        int r = FastColor.ARGB32.red(rgb);
-        int g = FastColor.ARGB32.green(rgb);
-        int b = FastColor.ARGB32.blue(rgb);
+        int r = ARGB.red(rgb);
+        int g = ARGB.green(rgb);
+        int b = ARGB.blue(rgb);
         float luminance = (0.299F * r + 0.587F * g + 0.114F * b) / 255.0F;
         if (luminance > 0.4F) {
-            return FastColor.ARGB32.color(0, (int) (r * 0.5F), (int) (g * 0.5F), (int) (b * 0.5F)) & 0xFFFFFF;
+            return ARGB.color(0, (int) (r * 0.5F), (int) (g * 0.5F), (int) (b * 0.5F)) & 0xFFFFFF;
         }
-        return FastColor.ARGB32.color(0, r + (int) ((255 - r) * 0.55F), g + (int) ((255 - g) * 0.55F),
+        return ARGB.color(0, r + (int) ((255 - r) * 0.55F), g + (int) ((255 - g) * 0.55F),
                 b + (int) ((255 - b) * 0.55F)) & 0xFFFFFF;
     }
 

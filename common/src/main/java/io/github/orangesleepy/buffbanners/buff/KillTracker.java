@@ -64,7 +64,7 @@ public final class KillTracker extends SavedData {
         long next = config.killsForBanner(required, earned + 1);
 
         if (total == next) {
-            ItemEntity drop = victim.spawnAtLocation(BuffBannerItem.create(type, 1));
+            ItemEntity drop = victim.spawnAtLocation(player.serverLevel(), BuffBannerItem.create(type, 1));
             if (drop != null) {
                 drop.setGlowingTag(true);
                 drop.setUnlimitedLifetime();

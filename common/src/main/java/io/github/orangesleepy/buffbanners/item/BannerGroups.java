@@ -30,8 +30,8 @@ public final class BannerGroups {
 
     /** Every group, sorted by id. */
     public static List<ResourceLocation> all() {
-        return BuiltInRegistries.ENTITY_TYPE.getTagNames()
-                .map(TagKey::location)
+        return BuiltInRegistries.ENTITY_TYPE.getTags()
+                .map(set -> set.key().location())
                 .filter(id -> id.getPath().startsWith(PREFIX))
                 .map(id -> ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath().substring(PREFIX.length())))
                 .sorted(Comparator.comparing(ResourceLocation::toString))
@@ -39,7 +39,7 @@ public final class BannerGroups {
     }
 
     public static List<EntityType<?>> members(ResourceLocation group) {
-        return BuiltInRegistries.ENTITY_TYPE.getTag(tag(group))
+        return BuiltInRegistries.ENTITY_TYPE.get(tag(group))
                 .map(set -> set.stream().map(Holder::value)
                         .sorted(Comparator.comparing(type -> BuiltInRegistries.ENTITY_TYPE.getKey(type).toString()))
                         .<EntityType<?>>map(type -> type)

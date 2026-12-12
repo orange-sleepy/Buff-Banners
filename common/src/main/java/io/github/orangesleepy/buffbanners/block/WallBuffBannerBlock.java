@@ -36,11 +36,6 @@ public class WallBuffBannerBlock extends AbstractBuffBannerBlock {
     }
 
     @Override
-    public String getDescriptionId() {
-        return asItem().getDescriptionId();
-    }
-
-    @Override
     protected DoubleBlockHalf mainHalf() {
         return DoubleBlockHalf.UPPER;
     }

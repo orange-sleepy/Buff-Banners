@@ -18,7 +18,7 @@ import java.util.function.BooleanSupplier;
 
 public class BuffBannerItem extends StandingAndWallBlockItem {
     public BuffBannerItem(Block standing, Block wall, Properties properties) {
-        super(standing, wall, properties, Direction.DOWN);
+        super(standing, wall, Direction.DOWN, properties);
     }
 
     public static ItemStack create(EntityType<?> type, int level) {

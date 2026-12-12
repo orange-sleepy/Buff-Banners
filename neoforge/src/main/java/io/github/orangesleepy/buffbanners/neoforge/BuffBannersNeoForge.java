@@ -53,7 +53,7 @@ public class BuffBannersNeoForge {
                 new ModContent.BlockEntityTypeFactory() {
                     @Override
                     public <T extends BlockEntity> BlockEntityType<T> create(BiFunction<BlockPos, BlockState, T> factory, Block... blocks) {
-                        return new BlockEntityType<>(factory::apply, Set.of(blocks), null);
+                        return new BlockEntityType<>(factory::apply, Set.of(blocks));
                     }
                 }));
         event.register(Registries.RECIPE_SERIALIZER, helper -> ModContent.registerRecipeSerializers(helper::register));
