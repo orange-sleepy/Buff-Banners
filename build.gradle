@@ -43,6 +43,8 @@ subprojects {
             minecraft_version: minecraft_version,
             neoforge_version: neoforge_version,
             fabric_loader_version: fabric_loader_version,
+            fabric_minecraft_range: fabric_minecraft_range,
+            neoforge_minecraft_range: neoforge_minecraft_range,
     ]
 
     tasks.named('processResources', ProcessResources) {
