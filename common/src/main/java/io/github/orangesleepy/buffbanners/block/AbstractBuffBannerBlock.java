@@ -196,7 +196,7 @@ public abstract class AbstractBuffBannerBlock extends BaseEntityBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         if (level.getBlockEntity(mainPos(pos, state)) instanceof BuffBannerBlockEntity banner && banner.getData() != null) {
             ItemStack stack = new ItemStack(ModContent.BUFF_BANNER_ITEM);
             stack.set(ModContent.BANNER_DATA, banner.getData());

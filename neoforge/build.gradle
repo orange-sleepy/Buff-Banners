@@ -30,5 +30,5 @@ neoForge {
 }
 
 dependencies {
-    compileOnly "maven.modrinth:jade:${jade_version}+neoforge"
+    compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
 }

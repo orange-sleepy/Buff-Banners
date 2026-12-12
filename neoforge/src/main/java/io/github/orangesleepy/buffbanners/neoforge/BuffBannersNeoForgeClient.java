@@ -2,6 +2,7 @@ package io.github.orangesleepy.buffbanners.neoforge;
 
 import io.github.orangesleepy.buffbanners.BuffBanners;
 import io.github.orangesleepy.buffbanners.client.BannerHud;
+import io.github.orangesleepy.buffbanners.client.BannerTint;
 import io.github.orangesleepy.buffbanners.client.BuffBannerRenderer;
 import io.github.orangesleepy.buffbanners.client.BuffBannersClient;
 import io.github.orangesleepy.buffbanners.registry.ModContent;
@@ -30,8 +31,8 @@ final class BuffBannersNeoForgeClient {
         event.register(BuffBannersClient::blockColor, ModContent.BUFF_BANNER, ModContent.WALL_BUFF_BANNER);
     }
 
-    private static void onItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register(BuffBannersClient::itemColor, ModContent.BUFF_BANNER_ITEM);
+    private static void onItemColors(RegisterColorHandlersEvent.ItemTintSources event) {
+        event.register(BannerTint.ID, BannerTint.MAP_CODEC);
     }
 
     private static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {

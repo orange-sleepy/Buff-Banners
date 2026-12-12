@@ -4,7 +4,6 @@ import io.github.orangesleepy.buffbanners.config.BuffBannersConfig;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.SpawnEggItem;
 
 import java.util.HashMap;
 import java.util.List;
@@ -14,6 +13,7 @@ import java.util.Map;
  * Banner colors: cloth (tint 0) and trim (tint 1).
  * Vanilla mobs use hand-picked pairs; other mobs use their spawn egg's main color
  * with a darker or lighter shade of it for the trim, so the two always match.
+ * (Since 1.21.4 the main color comes from the mob's id, as spawn egg colors are client-side only.)
  */
 public final class MobColors {
     private static final Map<String, int[]> VANILLA = new HashMap<>();
@@ -89,10 +89,8 @@ public final class MobColors {
             return pair[index];
         }
 
-        int cloth = data.entityType()
-                .map(SpawnEggItem::byId)
-                .map(egg -> egg.getColor(0) & 0xFFFFFF)
-                .orElseGet(() -> Mth.hsvToRgb((data.target().hashCode() & 0xFF) / 255.0F, 0.5F, 0.7F) & 0xFFFFFF);
+        // Since 1.21.4 spawn egg colors only exist in client item models: derive a stable color from the id.
+        int cloth = Mth.hsvToRgb((data.target().hashCode() & 0xFF) / 255.0F, 0.5F, 0.7F) & 0xFFFFFF;
         return index == 0 ? cloth : shade(cloth);
     }
 

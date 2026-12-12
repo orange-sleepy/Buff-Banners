@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "buffbanners:item/buff_banner",
+    "tints": [
+      { "type": "buffbanners:banner", "index": 0 },
+      { "type": "buffbanners:banner", "index": 1 }
+    ]
+  }
+}
