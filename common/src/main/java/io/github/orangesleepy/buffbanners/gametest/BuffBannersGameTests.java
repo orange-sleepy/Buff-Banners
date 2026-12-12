@@ -38,7 +38,18 @@ public final class BuffBannersGameTests {
     /** Kills, delays and the structure size are small, so every test fits in this many ticks. */
     public static final int TIMEOUT = 200;
 
-    // Positions are relative to the structure block: its floor is at y = 1, so things stand at y = 2.
+    /**
+     * Position standing on the test structure's floor. Where the floor ends up relative to the
+     * test origin changed between Minecraft versions, so look for it.
+     */
+    private static BlockPos ground(GameTestHelper helper, int x, int z) {
+        for (int y = 0; y < 4; y++) {
+            if (helper.getBlockState(new BlockPos(x, y, z)).isAir()) {
+                return new BlockPos(x, y, z);
+            }
+        }
+        return new BlockPos(x, 2, z);
+    }
 
     private BuffBannersGameTests() {
     }
@@ -62,10 +73,10 @@ public final class BuffBannersGameTests {
 
     public static void bannerBuffsDamageAgainstItsMob(GameTestHelper helper) {
         ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayerInLevel();
-        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2, 2.5)));
-        placeBanner(helper, new BlockPos(4, 2, 4), EntityType.ZOMBIE);
-        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(5, 2, 5));
-        Skeleton skeleton = helper.spawnWithNoFreeWill(EntityType.SKELETON, new BlockPos(6, 2, 6));
+        player.setPos(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(ground(helper, 2, 2))));
+        placeBanner(helper, ground(helper, 4, 4), EntityType.ZOMBIE);
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, ground(helper, 5, 5));
+        Skeleton skeleton = helper.spawnWithNoFreeWill(EntityType.SKELETON, ground(helper, 6, 6));
 
         helper.runAfterDelay(25, () -> {
             helper.assertTrue(BuffTracker.has(player, EntityType.ZOMBIE), "Player in the zone should have the zombie buff");
@@ -86,7 +97,7 @@ public final class BuffBannersGameTests {
         Player player = helper.makeMockServerPlayerInLevel();
         int required = BuffBannersConfig.get().killsRequired(EntityType.HUSK);
         helper.assertTrue(required > 0, "Husks should give banners");
-        BlockPos spot = new BlockPos(3, 2, 3);
+        BlockPos spot = ground(helper, 3, 3);
 
         // 1st banner after `required` kills, 2nd after `2 * required` more, 3rd after `3 * required` more.
         int kills = 0;
@@ -159,8 +170,8 @@ public final class BuffBannersGameTests {
 
     public static void groupBannerBuffsEveryMember(GameTestHelper helper) {
         ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayerInLevel();
-        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2, 2.5)));
-        placeBanner(helper, new BlockPos(4, 2, 4), BannerData.ofGroup(BuffBanners.id("undead"), 1));
+        player.setPos(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(ground(helper, 2, 2))));
+        placeBanner(helper, ground(helper, 4, 4), BannerData.ofGroup(BuffBanners.id("undead"), 1));
         helper.runAfterDelay(15, () -> {
             helper.assertTrue(BuffTracker.has(player, EntityType.ZOMBIE), "Undead banner should buff against zombies");
             helper.assertTrue(BuffTracker.has(player, EntityType.PHANTOM), "Undead banner should buff against phantoms");
@@ -172,7 +183,7 @@ public final class BuffBannersGameTests {
     public static void killsCommandListsKills(GameTestHelper helper) {
         ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayerInLevel();
         for (int i = 0; i < 3; i++) {
-            var creeper = helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(3, 2, 3));
+            var creeper = helper.spawnWithNoFreeWill(EntityType.CREEPER, ground(helper, 3, 3));
             creeper.hurt(player.damageSources().playerAttack(player), 1000.0F);
         }
         int creeperKills = KillTracker.get(helper.getLevel().getServer()).getAllKills(player.getUUID())
@@ -229,8 +240,8 @@ public final class BuffBannersGameTests {
     }
 
     public static void breakingEitherHalfDropsTheBanner(GameTestHelper helper) {
-        BlockPos bottom = new BlockPos(2, 2, 2);
-        BlockPos top = new BlockPos(5, 2, 5);
+        BlockPos bottom = ground(helper, 2, 2);
+        BlockPos top = ground(helper, 5, 5);
         placeBanner(helper, bottom, EntityType.SPIDER);
         placeBanner(helper, top, EntityType.SPIDER);
 
